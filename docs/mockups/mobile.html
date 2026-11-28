@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mobile mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1320px; height: 860px; background: #eef1f6; font-family: "Segoe UI", Arial, sans-serif; color: #141a26; display: flex; justify-content: center; align-items: center; gap: 44px; }
+  .wrap { text-align: center; } .cap { font-size: 14px; font-weight: 600; color: #475066; margin-top: 14px; }
+  .phone { width: 360px; height: 740px; background: #fff; border-radius: 38px; border: 10px solid #121826; overflow: hidden; display: flex; flex-direction: column; text-align: left; box-shadow: 0 24px 48px rgba(16,24,40,.18); }
+  .bar { height: 28px; display: flex; justify-content: space-between; padding: 6px 22px 0; font-size: 12px; font-weight: 600; }
+  .hd { padding: 14px 22px 0; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .hd i { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+  .bd { padding: 18px 22px; flex: 1; display: flex; flex-direction: column; }
+  h1 { font-size: 23px; line-height: 1.2; margin-bottom: 6px; } p { color: #667085; font-size: 13.5px; line-height: 1.45; }
+  .steps { display: flex; gap: 6px; margin: 14px 0; } .steps span { flex: 1; height: 4px; border-radius: 2px; background: #e6eaf2; } .steps .on { background: #ff7a45; }
+  .lbl { font-size: 12.5px; font-weight: 600; margin: 10px 0 6px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { border: 1.5px solid #dde2ea; border-radius: 12px; padding: 10px; font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+  .tile i { font-style: normal; font-size: 18px; } .tile.on { border-color: #121826; background: #121826; color: #fff; }
+  .in { border: 1.5px solid #dde2ea; border-radius: 10px; padding: 9px 11px; font-size: 13px; color: #475066; margin-bottom: 7px; }
+  .consent { display: flex; gap: 8px; font-size: 10.5px; color: #667085; line-height: 1.35; margin-top: 6px; } .consent b { flex: none; width: 16px; height: 16px; border-radius: 4px; background: #121826; color: #fff; display: grid; place-items: center; font-size: 10px; }
+  .sp { flex: 1; } .cta { background: #121826; color: #fff; text-align: center; font-weight: 600; border-radius: 14px; padding: 14px; font-size: 15px; } .fine { font-size: 11px; color: #8a93a6; text-align: center; margin-top: 8px; }
+  .badge { width: 64px; height: 64px; border-radius: 50%; background: #e7f6ee; color: #12855a; display: grid; place-items: center; font-size: 30px; margin: 30px 0 18px; }
+  .timer { margin: 18px 0; background: #f5f7fa; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; } .timer b { font-size: 26px; color: #12855a; } .timer span { font-size: 12.5px; color: #475066; line-height: 1.35; }
+  .list { font-size: 13px; color: #344054; display: flex; flex-direction: column; gap: 8px; } .list div::before { content: "✓"; color: #12855a; font-weight: 700; margin-right: 8px; }
+  .chat { background: #f2f3f7; flex: 1; padding: 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ch { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #e6e8ee; font-weight: 600; font-size: 14px; } .ch i { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+  .ch small { display: block; font-weight: 400; color: #8a93a6; font-size: 11px; }
+  .m { max-width: 78%; padding: 9px 12px; border-radius: 16px; font-size: 13px; line-height: 1.4; } .m.in2 { background: #fff; align-self: flex-start; border-bottom-left-radius: 4px; } .m.out { background: #3478f6; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .ts { font-size: 10.5px; color: #8a93a6; text-align: center; margin: 4px 0; }
+</style></head>
+<body>
+  <div class="wrap"><div class="phone">
+    <div class="bar"><span>10:01</span><span>●●● ▮</span></div>
+    <div class="hd"><i>P</i>Peak Comfort HVAC</div>
+    <div class="bd">
+      <h1>Get a fast quote</h1><p>We text you back in under a minute, day or night.</p>
+      <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+      <div class="lbl">What do you need?</div>
+      <div class="tiles"><div class="tile on"><i>❄</i>AC repair</div><div class="tile"><i>🔥</i>Furnace / heat</div><div class="tile"><i>🏠</i>New system</div><div class="tile"><i>🔧</i>Maintenance</div></div>
+      <div class="lbl">Your details</div>
+      <div class="in">Maria Rodriguez</div><div class="in">(313) 555-0110</div><div class="in">ZIP 48202</div>
+      <div class="consent"><b>✓</b>I agree to get texts from Peak Comfort HVAC about my request. Msg &amp; data rates may apply. Reply STOP to opt out.</div>
+      <div class="sp"></div><div class="cta">Text me a quote</div><div class="fine">No spam. We only text about this request.</div>
+    </div></div><div class="cap">Lead form (website or ad landing page)</div></div>
+
+  <div class="wrap"><div class="phone">
+    <div class="bar"><span>10:02</span><span>●●● ▮</span></div>
+    <div class="hd"><i>P</i>Peak Comfort HVAC</div>
+    <div class="bd">
+      <div class="badge">✓</div>
+      <h1>Got it, Maria!</h1><p>Check your phone. Our text is on its way.</p>
+      <div class="timer"><b>&lt;60s</b><span>That's how long you'll wait for a reply. Even at 10 pm on a Sunday.</span></div>
+      <div class="list"><div>We'll offer two times that work this week</div><div>Reply to the text to book, or call us</div><div>Reply STOP anytime to opt out</div></div>
+      <div class="sp"></div><div class="cta" style="background:#f5f7fa;color:#141a26">Call (313) 555-0100</div>
+    </div></div><div class="cap">Thank-you page</div></div>
+
+  <div class="wrap"><div class="phone">
+    <div class="bar"><span>10:10</span><span>●●● ▮</span></div>
+    <div class="ch"><i>P</i><div>Peak Comfort HVAC<small>Text message</small></div></div>
+    <div class="chat">
+      <div class="ts">Today 10:02 AM</div>
+      <div class="m in2">Hi Maria, it's Peak Comfort HVAC. Sorry your AC is out. We have a tech free tomorrow 8 to 10 am or Thu after 2. Which works?</div>
+      <div class="ts">10:06 AM</div>
+      <div class="m out">tomorrow morning works</div>
+      <div class="m in2">Thanks Maria! Our office will confirm your 8 to 10 am slot in a few minutes.</div>
+      <div class="ts">10:09 AM · office</div>
+      <div class="m in2">Confirmed for tomorrow 8 to 10 am. Dev will text when he's on the way. Anything we should know?</div>
+      <div class="m out">gate code is 4412</div>
+    </div></div><div class="cap">Customer's texts: first reply in 38 sec</div></div>
+</body></html>

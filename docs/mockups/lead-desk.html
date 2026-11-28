@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lead desk mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1440px; height: 900px; font-family: "Segoe UI", Arial, sans-serif; background: #eef1f6; color: #141a26; display: flex; font-size: 13px; }
+  .side { width: 220px; background: #121826; color: #c9d1e0; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 17px; margin: 0 4px 26px; }
+  .logo i { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; color: #121826; font-weight: 800; }
+  .nav { padding: 10px 12px; border-radius: 9px; font-size: 14px; display: flex; justify-content: space-between; }
+  .nav.on { background: #1f2840; color: #fff; font-weight: 600; } .nav b { background: #ff7a45; color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 7px; }
+  .sp { flex: 1; } .mode { font-size: 12px; background: #1f2840; border-radius: 9px; padding: 10px 12px; color: #9fb0cc; } .mode span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffb547; margin-right: 6px; }
+  main { flex: 1; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .head h1 { font-size: 24px; } .head p { color: #667085; margin-top: 2px; }
+  .live { background: #e7f6ee; color: #12855a; border-radius: 20px; padding: 6px 12px; font-weight: 600; font-size: 12.5px; }
+  .live i { display: inline-block; width: 8px; height: 8px; background: #12855a; border-radius: 50%; margin-right: 6px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .k { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .k small { color: #667085; font-size: 12px; } .k div { font-size: 26px; font-weight: 700; margin: 3px 0 1px; } .k em { font-style: normal; font-size: 12px; color: #12855a; font-weight: 600; } .k em.n { color: #8a93a6; font-weight: 400; }
+  .k.hl { background: #121826; color: #fff; } .k.hl small { color: #9fb0cc; } .k.hl em { color: #ffb547; }
+  .row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; }
+  .card { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.05); overflow: hidden; }
+  .card h2 { font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; } .card h2 small { font-weight: 400; color: #667085; font-size: 12px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; } .tabs span { border: 1px solid #dde2ea; border-radius: 8px; padding: 5px 10px; font-size: 12px; color: #475066; } .tabs .on { background: #121826; color: #fff; border-color: #121826; }
+  table { width: 100%; border-collapse: collapse; } th { text-align: left; font-size: 10.5px; color: #8a93a6; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px 6px 0; border-bottom: 1px solid #e8ebf1; font-weight: 600; }
+  td { padding: 9px 8px 9px 0; border-bottom: 1px solid #f0f2f6; vertical-align: middle; } tr.sel td { background: #f7f8fb; }
+  .who { display: flex; align-items: center; gap: 8px; font-weight: 600; } .who small { display: block; font-weight: 400; color: #8a93a6; font-size: 11px; }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 11px; flex: none; }
+  .src { font-size: 12px; color: #475066; } .src b { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .fast { font-weight: 700; color: #12855a; } .slow { font-weight: 700; color: #c2410c; }
+  .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .p-new { background: #eaf0ff; color: #3056d3; } .p-rep { background: #fff4dd; color: #9a6200; } .p-book { background: #e7f6ee; color: #12855a; } .p-nur { background: #f3eefe; color: #6d28d9; } .p-stop { background: #eef1f6; color: #475066; }
+  .next { font-size: 12px; color: #667085; }
+  .lead { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #f0f2f6; }
+  .lead .av { width: 42px; height: 42px; font-size: 15px; } .lead h3 { font-size: 16px; } .lead p { color: #667085; font-size: 12px; margin-top: 2px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid #f0f2f6; font-size: 12px; }
+  .facts small { display: block; color: #8a93a6; font-size: 11px; } .facts b { font-weight: 600; }
+  .tl { list-style: none; padding: 12px 0 0; display: flex; flex-direction: column; gap: 0; }
+  .tl li { display: grid; grid-template-columns: 56px 22px 1fr; gap: 8px; padding-bottom: 12px; position: relative; }
+  .tl .t { font-size: 11px; color: #8a93a6; text-align: right; padding-top: 2px; }
+  .tl .d { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .tl li:not(:last-child) .d::after { content: ""; position: absolute; left: 75px; top: 24px; bottom: 0; width: 2px; background: #eef1f6; }
+  .tl b { font-size: 12.5px; } .tl p { font-size: 12px; color: #667085; margin-top: 2px; line-height: 1.4; }
+  .tl .q { background: #f5f7fa; border-radius: 8px; padding: 6px 8px; margin-top: 4px; color: #344054; }
+  .btns { display: flex; gap: 8px; margin-top: 4px; } .btn { background: #121826; color: #fff; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; } .btn.s { background: #f0f2f6; color: #141a26; }
+</style></head>
+<body>
+  <aside class="side">
+    <div class="logo"><i>P</i>Peak Comfort</div>
+    <div class="nav on">Lead desk <b>6</b></div>
+    <div class="nav">Sequences</div>
+    <div class="nav">Reactivation</div>
+    <div class="nav">Message log</div>
+    <div class="nav">Settings</div>
+    <div class="sp"></div>
+    <div class="mode"><span></span>Demo mode: texts and emails are logged, not sent</div>
+  </aside>
+  <main>
+    <div class="head">
+      <div><h1>Lead desk</h1><p>Peak Comfort HVAC · demo data · every new lead gets a reply in under 60 seconds</p></div>
+      <span class="live"><i></i>n8n workflows running</span>
+    </div>
+    <div class="kpis">
+      <div class="k hl"><small>Median time to first reply</small><div>38 sec</div><em>target: under 60 sec</em></div>
+      <div class="k"><small>New leads (7 days)</small><div>27</div><em>+6 vs previous 7 days</em></div>
+      <div class="k"><small>Replied</small><div>48%</div><em>13 of 27</em></div>
+      <div class="k"><small>Booked</small><div>9</div><em>33% of leads</em></div>
+      <div class="k"><small>In nurture</small><div>11</div><em class="n">next touch today: 4</em></div>
+    </div>
+    <div class="row">
+      <div class="card">
+        <h2>Leads <small>newest first</small></h2>
+        <div class="tabs"><span class="on">All 27</span><span>New 6</span><span>Replied 4</span><span>Booked 9</span><span>Nurture 11</span><span>Stopped 1</span></div>
+        <table>
+          <tr><th>Lead</th><th>Source</th><th>First reply</th><th>Stage</th><th>Next step</th></tr>
+          <tr class="sel"><td><div class="who"><span class="av" style="background:#3056d3">MR</span><div>Maria Rodriguez<small>AC not cooling · ZIP 48202</small></div></div></td><td class="src"><b style="background:#1877f2"></b>Meta lead ad</td><td class="fast">38 s</td><td><span class="pill p-rep">Replied</span></td><td class="next">Owner call · now</td></tr>
+          <tr><td><div class="who"><span class="av" style="background:#12855a">JT</span><div>James Turner<small>Furnace repair · ZIP 48207</small></div></div></td><td class="src"><b style="background:#ff7a45"></b>Website form</td><td class="fast">22 s</td><td><span class="pill p-new">Contacted</span></td><td class="next">Day 1 text · 9:00 am</td></tr>
+          <tr><td><div class="who"><span class="av" style="background:#7c3aed">AK</span><div>Aisha Khan<small>New install quote</small></div></div></td><td class="src"><b style="background:#34a853"></b>Google LSA</td><td class="fast">41 s</td><td><span class="pill p-book">Booked</span></td><td class="next">Estimate Thu 10:00</td></tr>
+          <tr><td><div class="who"><span class="av" style="background:#c2410c">BW</span><div>Ben Walker<small>Duct cleaning</small></div></div></td><td class="src"><b style="background:#ff7a45"></b>Website form</td><td class="fast">35 s</td><td><span class="pill p-nur">Nurture · day 3</span></td><td class="next">Email · tomorrow</td></tr>
+          <tr><td><div class="who"><span class="av" style="background:#0e7490">PS</span><div>Priya Shah<small>Heat pump service</small></div></div></td><td class="src"><b style="background:#1877f2"></b>Meta lead ad</td><td class="fast">29 s</td><td><span class="pill p-nur">Nurture · day 7</span></td><td class="next">Last text · Fri</td></tr>
+          <tr><td><div class="who"><span class="av" style="background:#b45309">TH</span><div>Tom Hughes<small>Thermostat</small></div></div></td><td class="src"><b style="background:#ff7a45"></b>Website form</td><td class="fast">44 s</td><td><span class="pill p-stop">Stopped · STOP</span></td><td class="next">No more messages</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="lead"><span class="av" style="background:#3056d3">MR</span><div><h3>Maria Rodriguez</h3><p>AC not cooling · Meta lead ad · today 10:02</p></div></div>
+        <div class="facts"><div><small>Phone</small><b>(313) 555-0110</b></div><div><small>Wants</small><b>Repair visit, this week</b></div><div><small>SMS consent</small><b>Yes, on the form</b></div><div><small>Owner alert</small><b>Slack #leads · 10:02:55</b></div></div>
+        <ol class="tl">
+          <li><span class="t">10:02:14</span><span class="d" style="background:#eaf0ff;color:#3056d3">↓</span><div><b>Lead came in</b><p>Meta lead ad "Same-day AC repair"</p></div></li>
+          <li><span class="t">10:02:52</span><span class="d" style="background:#e7f6ee;color:#12855a">✉</span><div><b>AI text sent · 38 s</b><p class="q">Hi Maria, it's Peak Comfort HVAC. Sorry your AC is out. We have a tech free tomorrow 8 to 10 am or Thu after 2. Which works?</p></div></li>
+          <li><span class="t">10:02:53</span><span class="d" style="background:#e7f6ee;color:#12855a">@</span><div><b>Email sent</b><p>Same offer + link to book online</p></div></li>
+          <li><span class="t">10:06:40</span><span class="d" style="background:#fff4dd;color:#9a6200">↩</span><div><b>Maria replied</b><p class="q">tomorrow morning works</p><p>Sequence paused · owner alerted to confirm</p></div></li>
+        </ol>
+        <div class="btns"><span class="btn">Mark booked</span><span class="btn s">Call Maria</span><span class="btn s">Stop messages</span></div>
+      </div>
+    </div>
+  </main>
+</body></html>

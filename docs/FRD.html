@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FRD 01: Speed-to-Lead + Nurture</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2230; font-size: 10pt; line-height: 1.45; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #1b2230; padding-bottom: 6px; }
+  .brand { font-weight: 700; letter-spacing: .08em; font-size: 9pt; text-transform: uppercase; }
+  .meta { font-size: 8.5pt; color: #5b6475; }
+  .kicker { font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5b6475; margin-top: 12px; }
+  h1 { font-size: 21pt; margin: 4px 0 2px; line-height: 1.15; }
+  .sub { color: #5b6475; font-size: 10.5pt; margin: 0 0 10px; }
+  h2 { font-size: 12pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d7dbe3; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 6px; }
+  th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid #e4e7ed; vertical-align: top; }
+  th { background: #f3f5f8; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #5b6475; }
+  tr { break-inside: avoid; }
+  td.id { white-space: nowrap; font-weight: 600; width: 52px; }
+  .must { color: #1d6b43; font-weight: 600; } .should { color: #8a5a12; font-weight: 600; } .could { color: #5b6475; font-weight: 600; }
+  .info td { border: none; padding: 2px 8px 2px 0; } .info td:first-child { color: #5b6475; width: 120px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
+  .step { border: 1px solid #d7dbe3; border-radius: 6px; padding: 7px 8px; font-size: 8.8pt; }
+  .step b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6475; }
+  .split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; break-inside: avoid; }
+  .flowblock { break-inside: avoid; }
+  .good { border-left: 4px solid #2f8f5b; } .warn2 { border-left: 4px solid #b7791f; } .bad { border-left: 4px solid #c0522d; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  ul { margin: 3px 0; padding-left: 17px; } li { margin: 2px 0; }
+  .note { background: #fbf3e8; border: 1px solid #efd9b8; border-radius: 6px; padding: 8px 10px; margin: 8px 0; break-inside: avoid; }
+  .ok { background: #eef6f1; border: 1px solid #cfe5d8; border-radius: 6px; padding: 8px 10px; }
+  .grey { background: #f3f5f8; border: 1px solid #d7dbe3; border-radius: 6px; padding: 8px 10px; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f3f5f8; padding: 0 3px; border-radius: 3px; }
+  .msg { font-family: Consolas, monospace; font-size: 8.6pt; }
+  .sign td { height: 34px; }
+  .foot { margin-top: 14px; font-size: 8pt; color: #5b6475; border-top: 1px solid #d7dbe3; padding-top: 6px; }
+  .avoid { break-inside: avoid; }
+  .shot { width: 100%; border: 1px solid #d7dbe3; border-radius: 8px; }
+  .cap { font-size: 8.5pt; color: #5b6475; margin: 3px 0 10px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">TRXmode AI Systems · Portfolio</div>
+    <div class="meta">Functional Requirements Document · Project 01 of 10</div>
+  </div>
+
+  <div class="kicker">FRD-01 · v0.1 draft</div>
+  <h1>Speed-to-Lead + Nurture</h1>
+  <p class="sub">Every new lead from a form or an ad gets a personal text and email in under 60 seconds, day or night. Leads who don't reply get a short, polite follow-up sequence, the owner is alerted the moment someone replies, and cold leads get one reactivation message later.</p>
+
+  <table class="info">
+    <tr><td>Document status</td><td><b>Draft, waiting for owner approval</b>. Building starts after sign-off.</td></tr>
+    <tr><td>Date</td><td>28 November 2026</td></tr>
+    <tr><td>Owner</td><td>TRXmode AI Systems (Wolfpack Ventures LLC)</td></tr>
+    <tr><td>Offers it proves</td><td><b>Speed-to-Lead System</b>, $2,500 setup + $1,000/mo · <b>Lead Nurture &amp; Reactivation</b>, $1,500 setup + $500/mo (both from trxmode.com, checked 28 Nov 2026)</td></tr>
+    <tr><td>Built on</td><td><b>n8n</b> (workflow automation, Sustainable Use License: free to self-host for our own demo; we publish only our workflow files, not n8n itself), credited in the README</td></tr>
+    <tr><td>Demo client</td><td>"Peak Comfort HVAC" (fictional), the same as project 9. All data is demo data.</td></tr>
+  </table>
+
+  <h2>1. Purpose and goal</h2>
+  <p><b>Problem.</b> Service businesses pay for leads through ads, Google and their website, then answer them hours later. By then the customer has called the next company. Leads who don't answer the first message are usually never contacted again.</p>
+  <p><b>Goal.</b> A working demo, built on n8n, that (1) replies to every new lead in under 60 seconds with a personal text and email, (2) follows up on a set schedule until the lead replies, books or opts out, (3) alerts the owner the moment a lead replies, (4) reactivates cold leads once, and (5) shows the owner speed-to-lead and outcomes on a lead desk. Together with project 9 it forms the front half of the Booked Jobs System.</p>
+
+  <h2>2. Users and roles</h2>
+  <table>
+    <tr><th>Role</th><th>Who</th><th>What they do in the system</th></tr>
+    <tr><td><b>Lead</b></td><td>Homeowner asking for a quote</td><td>Fills the form (or an ad form), gets the text and email, replies by text, can reply STOP.</td></tr>
+    <tr><td><b>Owner / Office</b></td><td>Business owner or office manager</td><td>Gets reply alerts, calls the lead, marks them booked or lost, stops messages, edits settings and message wording.</td></tr>
+    <tr><td><b>n8n</b></td><td>Automation engine</td><td>Runs the workflows: intake, instant reply, nurture schedule, reply handling, reactivation.</td></tr>
+    <tr><td><b>Lead store</b></td><td>Mini-CRM (decision D-1)</td><td>Keeps leads, messages and events, and serves the lead desk.</td></tr>
+  </table>
+
+  <div class="flowblock">
+  <h2>3. User flow</h2>
+  <div class="flow">
+    <div class="step"><b>1 · Lead in</b>Website form, Meta lead ad or Google lead (webhook).</div>
+    <div class="step"><b>2 · Clean + check</b>Normalise phone and email, check consent, merge duplicates.</div>
+    <div class="step"><b>3 · Save</b>Create the lead in the lead store with source and timestamp.</div>
+    <div class="step"><b>4 · Reply &lt; 60 s</b>AI writes a short personal text + email; owner gets a "new lead" alert.</div>
+    <div class="step"><b>5 · Follow up</b>Nurture schedule until reply, booking or STOP.</div>
+  </div>
+  <div class="split">
+    <div class="step good"><b>Lead replies</b>Sequence pauses, an auto-acknowledgement goes out, and the owner is alerted to call or confirm.</div>
+    <div class="step warn2"><b>No reply</b>Next touch at +2 h, day 1, day 3 and day 7, then marked cold. One reactivation message after 30 days.</div>
+    <div class="step bad"><b>STOP</b>Marked opted out straight away, one confirmation text, nothing else is ever sent.</div>
+  </div>
+  </div>
+
+  <h2>4. Functional requirements</h2>
+  <p style="margin:0 0 4px;font-size:9pt;color:#5b6475">Priority: <span class="must">Must</span> = needed for the demo · <span class="should">Should</span> = planned · <span class="could">Could</span> = only if time allows.</p>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th style="width:58px">Priority</th></tr>
+    <tr><td class="id">FR-01</td><td>A mobile-first quote form (service tiles, name, mobile, email optional, ZIP, SMS consent checkbox) posts to an n8n webhook and shows a thank-you page.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-02</td><td>n8n accepts leads from three sources: the website form, a Meta lead ad webhook and a Google lead webhook. The demo uses recorded sample payloads and a "simulate lead" button, since there's no live ad account.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-03</td><td>Intake normalises the phone number and email, validates required fields, and saves the lead with source, service, ZIP, consent and a <code>received_at</code> timestamp.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-04</td><td>Duplicate check: the same phone or email within 24 hours updates the existing lead and adds an event, with no second instant reply.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-05</td><td>Instant reply: within 60 seconds of <code>received_at</code>, send one SMS and, if there's an email, one email. Record the speed-to-lead seconds on the lead.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-06</td><td>The first message is written by an LLM from the lead's details within strict rules (short, no prices or promises, offers two time windows from settings, signs as the business). If the AI is slow (over 15 s) or fails, a fixed template is sent instead, so the 60-second promise always holds.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-07</td><td>The owner gets a "new lead" alert (Slack webhook or logged alert) with name, service, source and a link to the lead.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-08</td><td>Nurture schedule for leads who haven't replied, booked or opted out: SMS at +2 h, SMS on day 1, email on day 3, final SMS on day 7. After that the lead is marked <i>cold</i>. Times and wording are editable.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-09</td><td>Inbound reply webhook: a reply marks the lead <i>replied</i>, pauses the sequence, sends one short acknowledgement and alerts the owner with the reply text.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-10</td><td>STOP handling: replies such as STOP, UNSUBSCRIBE, CANCEL, END or QUIT mark the lead opted out, send one confirmation and block every future message.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-11</td><td>Lead desk (owner page): KPI tiles (median speed-to-lead, new leads, replied %, booked, in nurture), a lead list with source, first-reply time, stage and next step, and a lead detail with a full timeline.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-12</td><td>From the lead desk the owner can mark a lead booked or lost, stop messages, or call them (tap-to-call).</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-13</td><td>Every message and alert goes through one sending layer. Demo mode logs it; live mode sends via Twilio (SMS), SMTP (email) and Slack (alerts) using keys from <code>.env</code>.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-14</td><td>Reactivation: once a week, leads that went cold 30 to 90 days ago (not booked, not opted out) get one "still need help?" text. A lead is reactivated at most once every 90 days.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-15</td><td>Settings: business name, phone, booking time windows, nurture timings, quiet hours, message wording, owner alert target.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-16</td><td>Message log page with filters (instant, nurture, reply, alert, skipped, failed).</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-17</td><td>The n8n workflows are exported as JSON in the repo, so anyone can import them into their own n8n.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-18</td><td>A seed script loads about 30 demo leads across sources and stages, so the lead desk has data on first run.</td><td class="must">Must</td></tr>
+  </table>
+
+  <h2>5. Business rules</h2>
+  <table>
+    <tr><th>ID</th><th>Rule</th></tr>
+    <tr><td class="id">BR-01</td><td>No SMS without consent. A form lead without the consent box ticked gets email only. Ad leads count as consented only if the ad form had a consent question (stored with the lead).</td></tr>
+    <tr><td class="id">BR-02</td><td>The instant reply goes out at any hour, because the lead just asked for it. Nurture and reactivation messages only go out between 8:00 and 20:00 in the business time zone; anything due outside that waits until the next window.</td></tr>
+    <tr><td class="id">BR-03</td><td>Any reply, a booking, a "lost" mark, a STOP or an owner "stop messages" ends the sequence for that lead. No lead is ever in two sequences at once.</td></tr>
+    <tr><td class="id">BR-04</td><td>A lead gets at most 5 nurture touches and 1 reactivation per 90 days. Nothing after STOP, ever.</td></tr>
+    <tr><td class="id">BR-05</td><td>The AI never quotes prices, promises arrival times or gives technical advice. It only acknowledges, offers the configured time windows and asks one question. Every AI message is stored with the template fallback that would have been used.</td></tr>
+    <tr><td class="id">BR-06</td><td>Duplicates (same phone or email within 24 h) merge into one lead (FR-04).</td></tr>
+    <tr><td class="id">BR-07</td><td>A booking is confirmed by a person, not the AI. The AI acknowledges the reply and the owner or office confirms (keeps humans in charge of the calendar).</td></tr>
+  </table>
+
+  <div class="note"><b>Compliance note (please read before approving).</b> In the US, marketing texts need the recipient's consent, must honour STOP straight away, and should respect quiet hours. BR-01, BR-02 and FR-10 build that in, and the form shows a consent line. This is a sensible default for a demo, not legal advice. A real client's setup should be checked against their state and carrier rules (for example A2P 10DLC registration for business texting).</div>
+
+  <h2>6. Screens</h2>
+  <table>
+    <tr><th style="width:26%">Screen</th><th style="width:18%">Who</th><th>What's on it</th></tr>
+    <tr><td><b>S1 Quote form</b></td><td>Lead, phone</td><td>Service tiles, name, mobile, ZIP, consent checkbox, "Text me a quote"</td></tr>
+    <tr><td><b>S2 Thank-you</b></td><td>Lead</td><td>"Check your phone", the under-60-seconds promise, what happens next, call button</td></tr>
+    <tr><td><b>S3 Lead desk</b></td><td>Owner, desktop + phone</td><td>KPI tiles, lead list with first-reply time and stage, lead detail with timeline and actions</td></tr>
+    <tr><td><b>S4 Message log</b></td><td>Owner</td><td>Every text, email and alert with status and mode</td></tr>
+    <tr><td><b>S5 Settings</b></td><td>Owner</td><td>Fields from FR-15</td></tr>
+    <tr><td><b>S6 n8n workflows</b></td><td>Builder</td><td>Intake, nurture, inbound reply and reactivation workflows (n8n's own editor)</td></tr>
+  </table>
+
+  <h2>7. Screen mockups</h2>
+  <p style="margin:0 0 6px">These are original designs using demo data, in the same visual system as project 9. Layout patterns were studied from Dribbble shots (references below), and nothing was copied.</p>
+  <div class="avoid"><img class="shot" src="mockups/lead-desk.png"><p class="cap">S3 Lead desk: speed-to-lead as the headline KPI, lead list with first-reply time and stage, lead detail with a second-by-second timeline and actions (FR-11, FR-12).</p></div>
+  <div class="avoid"><img class="shot" src="mockups/mobile.png"><p class="cap">S1 Quote form with consent (FR-01, BR-01) · S2 Thank-you · the lead's text thread: AI reply in 38 s, lead replies, the office confirms the booking (FR-05, FR-09, BR-07).</p></div>
+  <div class="grey avoid"><b>Dribbble references</b> (layout patterns only, 28 Nov 2026):
+    <ul style="font-size:8.6pt">
+      <li>Clerivo Lead Management CRM Dashboard: dribbble.com/shots/27842355</li>
+      <li>LeadPilot Lead Management CRM Dashboard: dribbble.com/shots/27749982</li>
+      <li>Lead Management System CRM Dashboard: dribbble.com/shots/27181608</li>
+      <li>Coreik Agency Quote Flow, Desktop to Mobile: dribbble.com/shots/27894660</li>
+      <li>Quote request form: dribbble.com/shots/26150625</li>
+    </ul></div>
+
+  <h2>8. Data</h2>
+  <table>
+    <tr><th style="width:18%">Record</th><th>Main fields</th></tr>
+    <tr><td><code>leads</code></td><td>name, phone, email, zip, service, source (form / meta / google), sms_consent, received_at, first_reply_at, speed_to_lead_s, stage (new / contacted / replied / booked / nurture / cold / lost / stopped), nurture_step, next_touch_at, last_reactivated_at</td></tr>
+    <tr><td><code>events</code></td><td>lead →, type (received / duplicate / message / reply / alert / stage_change / stop), detail, at</td></tr>
+    <tr><td><code>messages</code></td><td>lead →, channel (sms / email / slack), purpose (instant / nurture_n / ack / stop_confirm / reactivation / alert), body, written_by (ai / template), mode (demo / live), status (logged / sent / failed / skipped), error, sent_at</td></tr>
+    <tr><td><code>settings</code></td><td>business_name, business_phone, booking_windows, nurture timings, quiet hours, time zone, owner alert target, message templates</td></tr>
+  </table>
+
+  <h3 style="font-size:10.5pt;margin:10px 0 4px">Default message wording (editable)</h3>
+  <table>
+    <tr><th style="width:22%">Message</th><th>Default text (the AI personalises the instant reply within these limits)</th></tr>
+    <tr><td>Instant SMS (template fallback)</td><td class="msg">Hi {first_name}, it's {business_name}. Thanks for reaching out about {service}. We can come by {window_1} or {window_2}. Which works for you? Reply STOP to opt out.</td></tr>
+    <tr><td>+2 h SMS</td><td class="msg">Hi {first_name}, just checking you got our text about {service}. Happy to find a time that suits you.</td></tr>
+    <tr><td>Day 7 final SMS</td><td class="msg">Hi {first_name}, we'll stop texting about your {service} request. If you still need help, just reply here anytime.</td></tr>
+    <tr><td>Reply acknowledgement</td><td class="msg">Thanks {first_name}! Our office will confirm with you in a few minutes.</td></tr>
+    <tr><td>STOP confirmation</td><td class="msg">You're unsubscribed from {business_name} texts. No more messages will be sent.</td></tr>
+  </table>
+
+  <h2>9. Non-functional requirements</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Speed:</b> first reply in under 60 s for 95% of leads in the demo (target median under 45 s)</li>
+      <li><b>Reliability:</b> a failed send is logged with its error and retried once. The AI has a 15 s timeout, then the template is used</li>
+      <li><b>Secrets:</b> API keys only in <code>.env</code>; <code>.env.example</code> with placeholders in the repo</li>
+    </ul>
+    <ul>
+      <li><b>Privacy:</b> the lead desk needs a login; webhooks check a shared secret; no lead data in URLs</li>
+      <li><b>Portability:</b> workflows exported as JSON; the whole demo starts with one script on Windows</li>
+      <li><b>Mobile:</b> quote form and lead desk work at 360 px</li>
+    </ul>
+  </div>
+
+  <h2 style="break-before: page">10. Acceptance criteria</h2>
+  <table>
+    <tr><th>ID</th><th>Given / When / Then</th><th style="width:62px">Covers</th></tr>
+    <tr><td class="id">AC-01</td><td>When a lead submits the form with consent, then within 60 s one SMS and one email are logged, an owner alert is logged, and the lead shows its speed-to-lead seconds.</td><td>FR-01, 03, 05, 07</td></tr>
+    <tr><td class="id">AC-02</td><td>When the AI times out or errors, the template message still goes out within 60 s and is marked "template".</td><td>FR-06</td></tr>
+    <tr><td class="id">AC-03</td><td>When the same phone submits again within 24 h, no second instant reply is sent and the lead shows a "duplicate" event.</td><td>FR-04, BR-06</td></tr>
+    <tr><td class="id">AC-04</td><td>Given a form lead without consent, only the email is sent (SMS skipped with reason "no consent").</td><td>BR-01</td></tr>
+    <tr><td class="id">AC-05</td><td>Given a lead with no reply, when the clock is advanced through day 7, exactly the 4 nurture touches go out in order, none outside quiet hours, then the lead is "cold".</td><td>FR-08, BR-02, BR-04</td></tr>
+    <tr><td class="id">AC-06</td><td>When a lead replies mid-sequence, no further nurture messages are sent, one acknowledgement goes out and the owner alert contains the reply text.</td><td>FR-09, BR-03</td></tr>
+    <tr><td class="id">AC-07</td><td>When a lead replies "STOP", one confirmation is sent and every later message for that lead is blocked, including reactivation.</td><td>FR-10, BR-04</td></tr>
+    <tr><td class="id">AC-08</td><td>Simulated Meta and Google payloads create leads with the right source and get the instant reply.</td><td>FR-02</td></tr>
+    <tr><td class="id">AC-09</td><td>With seed data, the lead desk numbers (median speed-to-lead, replied %, booked) match a hand count, and pages work at 360 px.</td><td>FR-11, FR-18</td></tr>
+  </table>
+
+  <h2>11. Scope</h2>
+  <div class="cols">
+    <div class="ok"><b>In scope</b><ul><li>All Must items, plus the Should items if time allows</li><li>Demo-mode sending, simulated ad payloads, seed data</li><li>n8n workflow JSON, lead desk, tests, README, case study</li></ul></div>
+    <div class="note" style="margin:0"><b>Out of scope</b><ul><li>Real ad accounts and live texting in the public demo</li><li>AI booking straight into a calendar (project 3 covers booking)</li><li>Voice calls (project 6, AI Front Desk)</li><li>Multi-business / agency accounts</li></ul></div>
+  </div>
+
+  <h2>12. Milestones</h2>
+  <table>
+    <tr><th style="width:24%">Milestone</th><th>Delivers</th><th style="width:26%">Done when</th></tr>
+    <tr><td><b>M1 Setup</b></td><td>n8n running locally, lead store running, folder map, repo, start script</td><td>Both run; first commit</td></tr>
+    <tr><td><b>M2 Intake + instant reply</b></td><td>Quote form, intake workflow (3 sources), dedupe, AI writer with template fallback, owner alert, seed</td><td>AC-01 to AC-04, AC-08 pass</td></tr>
+    <tr><td><b>M3 Nurture + replies</b></td><td>Nurture scheduler, quiet hours, inbound reply + STOP workflow</td><td>AC-05 to AC-07 pass</td></tr>
+    <tr><td><b>M4 Lead desk</b></td><td>Lead desk, message log, settings, reactivation</td><td>AC-09 passes, desktop + phone screenshots</td></tr>
+    <tr><td><b>M5 Quality + publish</b></td><td>Automated tests, review, README, workflow JSON export, demo video, case study</td><td>Checklist stages 3 to 6 ticked</td></tr>
+  </table>
+
+  <h2>13. Decisions needed</h2>
+  <table>
+    <tr><th>ID</th><th>Decision</th><th style="width:34%">Proposed default</th></tr>
+    <tr><td class="id">D-1</td><td>Where leads live: PocketBase mini-CRM (reuses project 9's setup and gives the lead desk a proper API), n8n's built-in data tables, or Google Sheets</td><td><b>PocketBase</b>: n8n automates, PocketBase stores and serves the lead desk. This is also how real clients work: automation tool + CRM</td></tr>
+    <tr><td class="id">D-2</td><td>AI writer for the first message: Claude API with a template fallback, or templates only</td><td><b>Claude API</b> (fast, low-cost model) + fallback. Needs an Anthropic API key in your local <code>.env</code>. Without one, the demo runs on templates</td></tr>
+    <tr><td class="id">D-3</td><td>How n8n runs locally: Node (<code>npx n8n</code>) or Docker Desktop</td><td><b>Node</b>, no Docker needed. Your Node 24 must be one n8n supports; if not, we use Docker</td></tr>
+    <tr><td class="id">D-4</td><td>Owner alerts: logged only, or a Slack channel via webhook</td><td><b>Logged</b> in the demo; Slack optional with your webhook URL</td></tr>
+    <tr><td class="id">D-5</td><td>Messaging: demo mode (logged) or real texts and emails</td><td><b>Demo mode</b></td></tr>
+    <tr><td class="id">D-6</td><td>Nurture schedule: +2 h, day 1, day 3, day 7</td><td><b>As listed</b>, editable in settings</td></tr>
+  </table>
+  <p style="font-size:9pt">Downloads needed at M1, with your OK at that point: n8n from npm (about 400 MB with dependencies) and PocketBase (reused from project 9, already verified).</p>
+
+  <h2>14. Sign-off</h2>
+  <table class="sign avoid">
+    <tr><th style="width:30%">Role</th><th>Name</th><th style="width:22%">Date</th><th style="width:22%">Approved</th></tr>
+    <tr><td>Owner, TRXmode</td><td></td><td></td><td>☐ Yes&nbsp;&nbsp;☐ Changes</td></tr>
+  </table>
+
+  <div class="foot">Demo data only: "Peak Comfort HVAC" is fictional. Any results in the case study will be real or labelled as demo data. Nothing is pushed, deployed or posted without the owner's approval.</div>
+</body>
+</html>
