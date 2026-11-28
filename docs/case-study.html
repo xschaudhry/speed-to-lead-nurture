@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 01: Speed-to-Lead + Nurture</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 14mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2230; font-size: 10.2pt; line-height: 1.5; }
+  .page { padding: 0; }
+  .cover { background: #121826; color: #e8ecf4; padding: 18mm 16mm 14mm; height: 297mm; overflow: hidden; break-after: page; }
+  .brand { display: flex; justify-content: space-between; font-size: 8.5pt; letter-spacing: .09em; text-transform: uppercase; color: #9fb0cc; }
+  .brand b { color: #fff; }
+  .cover h1 { font-size: 30pt; line-height: 1.08; margin: 16mm 0 4mm; color: #fff; letter-spacing: -.01em; }
+  .cover h1 span { color: #ffb547; }
+  .lede { font-size: 12pt; color: #c9d1e0; max-width: 150mm; line-height: 1.45; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 9mm; }
+  .fact { background: #1f2840; border-radius: 3mm; padding: 3mm 3.5mm; }
+  .fact small { display: block; font-size: 7pt; letter-spacing: .07em; text-transform: uppercase; color: #9fb0cc; }
+  .fact b { font-size: 10pt; color: #fff; font-weight: 600; }
+  .hero { margin-top: 9mm; border-radius: 3mm; overflow: hidden; border: 1px solid #2b3550; }
+  .hero img { display: block; width: 100%; }
+  .note-demo { margin-top: 4mm; font-size: 8pt; color: #9fb0cc; }
+
+  h2 { font-size: 13pt; margin: 7mm 0 2.5mm; display: flex; align-items: baseline; gap: 3mm; break-after: avoid; }
+  h2 i { font-style: normal; font-size: 9pt; color: #fff; background: #ff7a45; border-radius: 50%; width: 6mm; height: 6mm; display: inline-grid; place-items: center; flex: none; }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 5mm; } li { margin: 1mm 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .card { background: #f4f6f9; border-radius: 3mm; padding: 4mm 4.5mm; break-inside: avoid; }
+  .card h3 { font-size: 10pt; margin-bottom: 1.5mm; }
+  .card p { font-size: 9.4pt; margin: 0; }
+  .card .t { display: block; color: #8a5a12; font-size: 8.6pt; margin-top: 1.5mm; }
+  .decisions { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  .diagram { border: 1px solid #e1e5ec; border-radius: 3mm; padding: 4mm; margin: 3mm 0; break-inside: avoid; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .shots { display: grid; grid-template-columns: 1fr; gap: 3mm; margin-top: 3mm; }
+  .shot { border: 1px solid #e1e5ec; border-radius: 3mm; overflow: hidden; break-inside: avoid; }
+  .shot img { width: 100%; display: block; }
+  .cap { font-size: 8pt; color: #667085; margin: 1.5mm 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 2mm 0 3mm; break-inside: avoid; }
+  th, td { text-align: left; padding: 2.2mm 2.5mm; border-bottom: 1px solid #e4e7ed; vertical-align: top; }
+  th { background: #f4f6f9; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #667085; }
+  td b { color: #12855a; }
+  .warn { background: #fbf3e8; border: 1px solid #efd9b8; border-radius: 3mm; padding: 3mm 4mm; font-size: 9.3pt; break-inside: avoid; }
+  .break { break-before: page; }
+  .foot { margin-top: 6mm; padding-top: 3mm; border-top: 1px solid #e1e5ec; font-size: 7.8pt; color: #667085; display: flex; justify-content: space-between; }
+  .role { font-size: 9.4pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="brand"><span><b>TRXmode AI Systems</b> · Portfolio</span><span>Case study 01 of 10 · Nov 2026</span></div>
+  <h1>Every new lead answered<br>in <span>under a minute</span>,<br>and never forgotten</h1>
+  <p class="lede">A speed-to-lead and follow-up system for home-service businesses. Leads from the website, Meta and Google get a personal text and email in seconds, a polite follow-up sequence until they reply, and STOP is respected everywhere. The owner sees it all on a lead desk.</p>
+  <div class="facts">
+    <div class="fact"><small>Offers it proves</small><b>Speed-to-Lead · Nurture &amp; Reactivation</b></div>
+    <div class="fact"><small>Offer prices</small><b>$2,500 + $1,000/mo · $1,500 + $500/mo</b></div>
+    <div class="fact"><small>Built on</small><b>n8n + PocketBase, credited</b></div>
+    <div class="fact"><small>Status</small><b>21/21 tests pass · not deployed</b></div>
+  </div>
+  <div class="hero"><img src="../screenshots/desk-detail.png" alt="Lead desk"></div>
+  <p class="note-demo">Demo data only: "Peak Comfort HVAC" is a fictional company. Offer prices from trxmode.com, checked 28 Nov 2026. Demo video: docs/demo.mp4 (41 sec). Live and code links added after publishing.</p>
+</section>
+
+<section class="page">
+  <h2><i>1</i>Context</h2>
+  <p>Home-service businesses pay for leads through ads, Google and their website, but leads arrive while the owner is on a job, at dinner or asleep. The reply goes out hours later, if at all, and the homeowner has already called the next company. Leads who don't answer the first message are rarely contacted again.</p>
+  <p>This is project 1 of 10 in the TRXmode portfolio. With project 9 (review requests) it covers the front and back of the "booked jobs" journey.</p>
+
+  <h2><i>2</i>Problem</h2>
+  <div class="two">
+    <ul><li><b>Slow first reply.</b> Leads wait hours; the fastest company usually gets the job.</li>
+        <li><b>No follow-up.</b> One message, then silence.</li></ul>
+    <ul><li><b>Compliance is easy to get wrong.</b> Texting without consent, ignoring STOP, or texting at 11 pm.</li>
+        <li><b>No visibility.</b> The owner can't see how fast leads get answered or where they drop off.</li></ul>
+  </div>
+
+  <h2><i>3</i>Our role</h2>
+  <div class="two role">
+    <div class="card"><h3>Built by us</h3><p>Four n8n workflows (intake from 3 sources, follow-up scheduler, replies + STOP, weekly reactivation). The lead store logic (intake, merging repeats, the sending layer with consent and STOP rules, follow-up claims, replies). The AI safety check and templates. The quote form, lead desk, message log and settings. 21 automated tests, the FRD and the screen designs.</p></div>
+    <div class="card"><h3>From open source and tools</h3><p>n8n (workflows, scheduler, webhooks) and PocketBase (database, API, admin, rate limiter), used unchanged and credited. Built with AI-assisted development (Claude Code); the Claude API writes the first message. Layout patterns studied from Dribbble shots, credited, nothing copied.</p></div>
+  </div>
+
+  <h2><i>4</i>Process</h2>
+  <p><b>Requirements first:</b> an FRD with 18 requirements, 7 business rules, 9 acceptance tests and approved mockups. Then <b>five milestones</b>: setup, intake + instant reply, follow-ups + replies, lead desk, quality. Each was tested on throwaway servers and committed separately.</p>
+  <div class="decisions">
+    <div class="card"><h3>n8n orchestrates, the lead store decides</h3><p>Workflows stay short (trigger → ask → send). Consent, STOP, quiet hours and "claim once" live in one tested place.</p><span class="t">Trade-off: less logic visible in n8n's editor, in return for rules that are unit tested and can't drift.</span></div>
+    <div class="card"><h3>AI first text, hard fallback</h3><p>Claude writes within strict rules and a 15 s limit; otherwise a template goes out, so "under 60 seconds" always holds.</p><span class="t">Trade-off: the template is less personal, but a slow or odd message is worse.</span></div>
+    <div class="card"><h3>A person confirms bookings</h3><p>The AI acknowledges replies; the office confirms the slot.</p><span class="t">Trade-off: one human step, in return for no AI double-booking.</span></div>
+    <div class="card"><h3>STOP covers the number</h3><p>The review found an older enquiry could keep texting after STOP. Now STOP opts the number out everywhere, and the sending layer double-checks.</p><span class="t">Trade-off: re-subscribing (START) needs its own flow, not built yet.</span></div>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#667085"/></marker></defs>
+      <g stroke="#667085" stroke-width="1.4" fill="none" marker-end="url(#a)">
+        <path d="M118 39 H148"/><path d="M118 89 H134 V50 H148"/><path d="M118 139 H134 V56 H148"/>
+        <path d="M278 44 H306"/><path d="M436 44 H464"/><path d="M530 66 V96"/>
+        <path d="M530 150 V176"/><path d="M118 200 H178"/><path d="M308 200 H336"/>
+        <path d="M620 124 H648"/><path d="M620 200 H648"/>
+      </g>
+      <g font-weight="600">
+        <rect x="8" y="22" width="110" height="34" rx="8" fill="#f3f5f8"/><text x="63" y="43" fill="#141a26" text-anchor="middle">Quote form</text>
+        <rect x="8" y="72" width="110" height="34" rx="8" fill="#f3f5f8"/><text x="63" y="93" fill="#141a26" text-anchor="middle">Meta lead ad</text>
+        <rect x="8" y="122" width="110" height="34" rx="8" fill="#f3f5f8"/><text x="63" y="143" fill="#141a26" text-anchor="middle">Google lead form</text>
+        <rect x="150" y="22" width="128" height="44" rx="8" fill="#121826"/><text x="214" y="41" fill="#fff" text-anchor="middle">n8n intake</text><text x="214" y="56" fill="#c9d1e0" text-anchor="middle" font-weight="400" font-size="10">3 webhooks</text>
+        <rect x="308" y="22" width="128" height="44" rx="8" fill="#eaf0ff"/><text x="372" y="41" fill="#3056d3" text-anchor="middle">Lead store</text><text x="372" y="56" fill="#3056d3" text-anchor="middle" font-weight="400" font-size="10">clean · merge repeats</text>
+        <rect x="466" y="22" width="128" height="44" rx="8" fill="#fff4dd"/><text x="530" y="41" fill="#9a6200" text-anchor="middle">Claude draft</text><text x="530" y="56" fill="#9a6200" text-anchor="middle" font-weight="400" font-size="10">15 s · else template</text>
+        <rect x="440" y="98" width="180" height="52" rx="8" fill="#e7f6ee"/><text x="530" y="119" fill="#12855a" text-anchor="middle">Text + email + owner alert</text><text x="530" y="135" fill="#12855a" text-anchor="middle" font-weight="400" font-size="10">under 60 s · consent checked</text>
+        <rect x="440" y="178" width="180" height="46" rx="8" fill="#f3eefe"/><text x="530" y="197" fill="#6d28d9" text-anchor="middle">Follow-ups (n8n, every min)</text><text x="530" y="212" fill="#6d28d9" text-anchor="middle" font-weight="400" font-size="10">+2 h · day 1 · day 3 · day 7 · quiet hours</text>
+        <rect x="8" y="182" width="110" height="36" rx="8" fill="#f3f5f8"/><text x="63" y="204" fill="#141a26" text-anchor="middle">Lead texts back</text>
+        <rect x="180" y="182" width="128" height="36" rx="8" fill="#fdeee6"/><text x="244" y="198" fill="#c2410c" text-anchor="middle">Reply webhook</text><text x="244" y="211" fill="#c2410c" text-anchor="middle" font-weight="400" font-size="10">reply → pause + alert</text>
+        <rect x="338" y="182" width="90" height="36" rx="8" fill="#fdeee6"/><text x="383" y="198" fill="#c2410c" text-anchor="middle">STOP</text><text x="383" y="211" fill="#c2410c" text-anchor="middle" font-weight="400" font-size="10">number opted out</text>
+        <rect x="650" y="98" width="62" height="126" rx="8" fill="#ffb547"/><text x="681" y="157" fill="#121826" text-anchor="middle">Lead</text><text x="681" y="171" fill="#121826" text-anchor="middle">desk</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="page break">
+  <h2><i>5</i>Solution</h2>
+  <div class="two">
+    <ul>
+      <li><b>Intake:</b> website form, Meta lead ads, Google lead forms → cleaned, repeats within 24 h merged, consent stored.</li>
+      <li><b>Instant reply:</b> AI or template text + email + owner alert, speed-to-lead recorded.</li>
+      <li><b>Follow-ups:</b> +2 h text, day 1 text, day 3 email, day 7 last text, never 20:00–08:00, email if no SMS consent.</li>
+    </ul>
+    <ul>
+      <li><b>Replies:</b> pause everything, one acknowledgement, an owner alert with what they said.</li>
+      <li><b>STOP:</b> the number is opted out for good. <b>Reactivation:</b> one message 30–90 days after going cold.</li>
+      <li><b>Lead desk:</b> speed-to-lead KPIs, stages, a second-by-second timeline, book / lost / stop / call, demo reply box.</li>
+    </ul>
+  </div>
+  <div class="shots"><div class="shot" style="display:grid;grid-template-columns:1fr 1fr 1fr;border:0;gap:4px;height:135mm"><img src="../screenshots/quote-mobile.png" alt="Quote form" style="height:135mm;object-fit:cover;object-position:top"><img src="../screenshots/thanks-mobile.png" alt="Thank-you" style="height:135mm;object-fit:cover;object-position:top"><img src="../screenshots/desk-mobile.png" alt="Lead desk on a phone" style="height:135mm;object-fit:cover;object-position:top"></div></div>
+  <p class="cap">On a phone: the quote form with SMS consent, the thank-you page, and the lead desk.</p>
+</section>
+
+<section class="page break">
+  <h2><i>6</i>Result</h2>
+  <p><b>All figures come from demo data on a local laptop, in demo mode (messages logged, not sent). There are no real leads yet.</b></p>
+  <table>
+    <tr><th style="width:46%">What</th><th>Result</th></tr>
+    <tr><td>Quote form submitted → text, email and owner alert logged</td><td><b>under 1 s</b> end to end in browser tests (0.5–1.0 s), template path</td></tr>
+    <tr><td>AI error (invalid key) → template still sent</td><td><b>1 s</b></td></tr>
+    <tr><td>Automated tests</td><td><b>21 / 21 pass</b>: 12 unit, 9 end-to-end with a real n8n and lead store (AC-01 to AC-09)</td></tr>
+    <tr><td>Follow-up schedule</td><td><b>4 touches in order</b>, quiet hours respected, then cold; simultaneous runs send once</td></tr>
+    <tr><td>Code review</td><td><b>6 issues fixed</b>, including 2 compliance issues (STOP across enquiries, texting an opted-out number)</td></tr>
+    <tr><td>Layout defects found on desktop and phone, fixed</td><td><b>7</b>, with no sideways scrolling at 390 px and no console errors</td></tr>
+  </table>
+  <div class="warn"><b>Not measured yet:</b> real SMS delivery time (demo mode doesn't send), how long Claude takes to write the first message (needs an API key), lead-to-booking rates, and behaviour under real traffic. These need live accounts and a pilot.</div>
+
+  <h2><i>7</i>Next steps</h2>
+  <div class="two">
+    <ul><li>Pilot with one business: reply time and booked rate, before and after.</li>
+        <li>Turn on the AI writer; measure its time and how often the fallback is used.</li></ul>
+    <ul><li>Verify Meta and Twilio signatures; rate limit or CAPTCHA in front of the public form.</li>
+        <li>START/UNSTOP re-subscribe; booking straight into a calendar (project 3).</li></ul>
+  </div>
+  <div class="foot"><span>TRXmode AI Systems · a brand of Wolfpack Ventures LLC · Detroit, MI</span><span>n8n (Sustainable Use License) · PocketBase, MIT · Demo data only</span></div>
+</section>
+</body>
+</html>
