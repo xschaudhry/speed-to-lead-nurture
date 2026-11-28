@@ -72,9 +72,9 @@ Business name, booking times, follow-up timing, quiet hours and every message te
 
 ## Tests
 ```powershell
-npm test            # all 21
+npm test            # all 22
 npm run test:unit   # 12 unit tests on the rules
-npm run test:e2e    # 9 end-to-end tests: real lead store + real n8n, AC-01 to AC-09 (~95 s)
+npm run test:e2e    # 10 end-to-end tests: real lead store + real n8n, AC-01 to AC-09 + survey hand-off (~100 s)
 ```
 
 ## Project layout
