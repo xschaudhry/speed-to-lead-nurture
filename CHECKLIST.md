@@ -27,7 +27,7 @@ Source repo: https://github.com/n8n-io/n8n · Offer it proves: Speed-to-Lead Sys
 ## 4. Publish
 - [x] No secrets or dead code in the repo, `.env.example` only
 - [ ] README: what, stack, install, screenshots, live link, source credit (done except the live link, waiting for publish/deploy approval)
-- [ ] Install steps tested in a clean folder
+- [x] Install steps tested in a clean folder (fresh clone → get-pocketbase.ps1 → npm install → 21/21 tests pass, 28 Nov 2026)
 - [ ] Deployed (owner approved), checked on a phone: WAITING FOR OWNER
 - [x] Demo recorded: docs/demo.mp4, 41 sec with captions
 
