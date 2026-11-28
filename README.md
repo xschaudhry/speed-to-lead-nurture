@@ -2,7 +2,7 @@
 
 **Every new lead gets a personal text and email in under 60 seconds, day or night, then a polite follow-up sequence until they reply, book or say STOP.**
 
-Built on **n8n** for the automation and a small PocketBase "lead store" as the mini-CRM. Leads come in from a website quote form, Meta lead ads or Google lead forms. Claude writes the first text, with a safe template fallback, and an owner alert goes out with it. Follow-ups go at +2 h, day 1, day 3 and day 7 outside quiet hours. A reply pauses everything and alerts the owner, STOP opts the number out for good, and cold leads get one reactivation message 30 to 90 days later. The lead desk shows speed-to-lead and every lead's timeline to the second.
+Built on **n8n** for the automation and a small PocketBase "lead store" as the mini-CRM. Leads come in from a website quote form, Meta lead ads, Google lead forms or the 9-question survey from project 02 (Cold survey leads skip the instant text and go straight to follow-ups). Claude writes the first text, with a safe template fallback, and an owner alert goes out with it. Follow-ups go at +2 h, day 1, day 3 and day 7 outside quiet hours. A reply pauses everything and alerts the owner, STOP opts the number out for good, and cold leads get one reactivation message 30 to 90 days later. The lead desk shows speed-to-lead and every lead's timeline to the second.
 
 Built by TRXmode AI Systems as portfolio project 01 of 10. It's a working demo of our *Speed-to-Lead System* and *Lead Nurture & Reactivation* offers for service businesses. **All data is demo data:** "Peak Comfort HVAC" is a fictional company and the phone numbers use the reserved 555-01xx range.
 
@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 **n8n workflows** (`n8n/workflows/`, importable JSON):
-1. `01 Intake + instant reply`: three webhooks → map → save → AI draft → compose → text, email, owner alert.
+1. `01 Intake + instant reply`: four webhooks (form, Meta, Google, project 02 survey) → map → save → AI draft → compose → text, email, owner alert.
 2. `02 Nurture scheduler`: every minute, claims due follow-ups from the lead store and sends them.
 3. `03 Inbound reply + STOP`: Twilio-format webhook → reply or STOP handling → send.
 4. `04 Weekly reactivation`: Mondays 10:00, one message to leads that went cold 30 to 90 days ago.
@@ -61,7 +61,7 @@ copy .env.example .env           # then set a long random WEBHOOK_SECRET (and op
 ### Configuration (`.env`)
 | Variable | Default | Purpose |
 |---|---|---|
-| `WEBHOOK_SECRET` | none, **required** | n8n ↔ lead store trust; key for the Meta, Google and reply webhooks |
+| `WEBHOOK_SECRET` | none, **required** | n8n ↔ lead store trust; key for the Meta, Google, survey and reply webhooks |
 | `MESSAGE_MODE` | `demo` | `demo` logs messages; `live` sends via Twilio, SMTP and Slack |
 | `ANTHROPIC_API_KEY` | empty | Claude writes the first text; empty = templates only |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | or `claude-haiku-5-5` for lower cost and faster replies |

@@ -4,7 +4,7 @@
   let days = 7, tab = "all", page = 1, selected = location.hash.slice(1) || "";
   const STAGES = [["all", "All", ""], ["new", "New", "stage = 'new' || stage = 'contacted'"], ["replied", "Replied", "stage = 'replied'"], ["booked", "Booked", "stage = 'booked'"],
     ["nurture", "Nurture", "stage = 'nurture'"], ["cold", "Cold", "stage = 'cold'"], ["stopped", "Stopped / lost", "stage = 'stopped' || stage = 'lost'"]];
-  const SRC = { form: ["#ff7a45", "Website form"], meta: ["#1877f2", "Meta lead ad"], google: ["#34a853", "Google"], other: ["#8a93a6", "Other"] };
+  const SRC = { form: ["#ff7a45", "Website form"], meta: ["#1877f2", "Meta lead ad"], google: ["#34a853", "Google"], survey: ["#7c3aed", "Survey"], other: ["#8a93a6", "Other"] };
   const STAGE_LABEL = { new: "New", contacted: "Contacted", replied: "Replied", booked: "Booked", nurture: "Nurture", cold: "Cold", lost: "Lost", stopped: "Stopped" };
   const CH = { sms: "Text", email: "Email", slack: "Owner alert" };
   const PURP = { instant: "first reply", nurture_1: "follow-up 1 (+2 h)", nurture_2: "follow-up 2 (day 1)", nurture_3: "follow-up 3 (day 3)", nurture_4: "follow-up 4 (day 7)",

@@ -153,3 +153,30 @@ test("AC-09: desk numbers match a hand count", async () => {
   assert.equal(s.replied, cur.filter((l) => replied.has(l.id)).length);
   assert.equal(s.booked, cur.filter((l) => l.stage === "booked").length);
 });
+
+// Project 02 hand-off (FRD-02 FR-08 / AC-07): leads from the 9-question survey.
+test("survey lead (Hot/Warm) gets the instant text; Cold goes to follow-ups with no booking text", async () => {
+  const hdr = { "X-Webhook-Secret": SECRET };
+  const base = { source: "survey", zip: "48202", sms_consent: true, received_at: new Date().toISOString() };
+  await call("POST", `${HOOK}/lead/survey`, { ...base, route: "instant", name: "Maria Survey", phone: "3135550180", service: "AC repair",
+    external_ref: "survey:abc", note: "Survey: score 95 (Hot) · Detroit (New Center) · Today" }, hdr);
+  const hot = await leadByPhone("+13135550180");
+  assert.equal(hot.source, "survey");
+  const msgs = await waitFor(async () => { const m = await list("messages", `lead = '${hot.id}'`); return m.length >= 2 && m; });
+  assert.ok(msgs.some((m) => m.channel === "sms" && m.purpose === "instant"));
+  const ev = await list("events", `lead = '${hot.id}' && type = 'received'`);
+  assert.match(ev[0].detail, /score 95 \(Hot\)/);
+
+  await call("POST", `${HOOK}/lead/survey`, { ...base, route: "nurture", name: "Sam Survey", phone: "3135550181", service: "a tune-up",
+    note: "Survey: score 17 (Cold)" }, hdr);
+  const cold = await leadByPhone("+13135550181");
+  assert.equal(cold.stage, "nurture");
+  assert.equal(cold.nurture_step, 0);
+  assert.ok(cold.next_touch_at, "first follow-up is scheduled");
+  await sleep(3000);
+  assert.equal((await list("messages", `lead = '${cold.id}'`)).length, 0, "no instant booking text for a Cold lead");
+
+  await call("POST", `${HOOK}/lead/survey`, { ...base, route: "instant", name: "No Secret", phone: "3135550182" }, { "X-Webhook-Secret": "wrong" });
+  await sleep(2500);
+  assert.equal((await list("leads", "phone = '+13135550182'")).length, 0, "wrong secret: no lead");
+});

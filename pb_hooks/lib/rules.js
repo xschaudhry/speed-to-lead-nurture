@@ -3,7 +3,7 @@
 
 const DAY_MS = 86400000;
 const DUPLICATE_WINDOW_MS = DAY_MS; // FR-04 / BR-06
-const SOURCES = ["form", "meta", "google", "other"];
+const SOURCES = ["form", "meta", "google", "survey", "other"];
 
 // US numbers to E.164. Accepts "(313) 555-0110", "313.555.0110", "+1 313 555 0110".
 function normPhone(raw) {
@@ -41,6 +41,9 @@ function cleanLead(input) {
       received_at: new Date(isNaN(received) ? Date.now() : received).toISOString(),
       external_ref: clip(input.external_ref, 120),
     },
+    // From project 02's survey: "nurture" = a Cold lead, follow-ups only and no instant booking text.
+    route: input.route === "nurture" ? "nurture" : "instant",
+    note: clip(input.note, 300),
   };
 }
 

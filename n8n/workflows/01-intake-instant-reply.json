@@ -129,7 +129,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// FR-04: duplicates (same phone or email in 24 h) were merged by the lead store; no second instant reply.\nreturn $input.all().filter((i) => i.json.duplicate === false);"
+        "jsCode": "// FR-04: duplicates (same phone or email in 24 h) were merged by the lead store; no second instant reply.\n// Cold survey leads (instant: false) go straight to follow-ups, so no instant reply either.\nreturn $input.all().filter((i) => i.json.duplicate === false && i.json.instant !== false);"
       },
       "id": "a77fcba4-eb39-54b2-8eaf-0e73bf8db668",
       "name": "New leads only",
@@ -268,6 +268,36 @@
         1780,
         200
       ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead/survey",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b92b4e98-0407-5755-bf04-cf60e25c0ba3",
+      "name": "Survey (project 02)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        540
+      ],
+      "webhookId": "2cebc82d-62d9-52e6-af19-bf76d5b9fa5c"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Leads handed over by project 02 (9-question survey). Server to server, so a shared secret is required.\n// route: 'instant' for Hot/Warm leads, 'nurture' for Cold ones (follow-ups only, no instant booking text).\nconst out = [];\nfor (const item of $input.all()) {\n  if ((item.json.headers || {})['x-webhook-secret'] !== $env.WEBHOOK_SECRET) throw new Error('Survey webhook: bad secret');\n  const b = item.json.body || {};\n  out.push({ json: {\n    source: 'survey', name: b.name, phone: b.phone, email: b.email, zip: b.zip, service: b.service,\n    sms_consent: b.sms_consent === true, received_at: b.received_at, external_ref: b.external_ref,\n    route: b.route === 'nurture' ? 'nurture' : 'instant', note: b.note,\n  }});\n}\nreturn out;"
+      },
+      "id": "db9050be-ed39-50aa-8ebd-dfe29519a729",
+      "name": "Map survey",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        540
+      ]
     }
   ],
   "connections": {
@@ -397,6 +427,28 @@
         [
           {
             "node": "Owner alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Survey (project 02)": {
+      "main": [
+        [
+          {
+            "node": "Map survey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map survey": {
+      "main": [
+        [
+          {
+            "node": "Save lead",
             "type": "main",
             "index": 0
           }

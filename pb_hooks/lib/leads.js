@@ -60,13 +60,23 @@ function intake(app, body) {
 
   const rec = new Record(app.findCollectionByNameOrId("leads"));
   for (const k in lead) rec.set(k, lead[k]);
-  rec.set("stage", "new");
+  const nurture = c.route === "nurture";
+  if (nurture) {
+    // A Cold survey lead: straight into the follow-up sequence (first touch at the +2 h step), no instant text.
+    rec.set("stage", "nurture");
+    rec.set("nurture_step", 0);
+    rec.set("next_touch_at", nowIso(R.dueAt(Date.parse(lead.received_at), offsets(settings), 1)));
+  } else {
+    rec.set("stage", "new");
+  }
   app.save(rec);
-  addEvent(app, rec.id, "received", `${lead.source} lead: ${lead.service}${lead.zip ? " · ZIP " + lead.zip : ""}${lead.sms_consent ? "" : " · no SMS consent"}`, lead.received_at);
+  addEvent(app, rec.id, "received", `${lead.source} lead: ${lead.service}${lead.zip ? " · ZIP " + lead.zip : ""}${lead.sms_consent ? "" : " · no SMS consent"}`
+    + (c.note ? ` · ${c.note}` : "") + (nurture ? " · Cold: follow-ups only" : ""), lead.received_at);
   return {
     code: 200,
     body: {
       duplicate: false,
+      instant: !nurture,
       lead: { id: rec.id, first_name: R.firstName(lead.name), name: lead.name, service: lead.service, zip: lead.zip, source: lead.source,
         phone: lead.phone, email: lead.email, sms_ok: !!(lead.phone && lead.sms_consent), email_ok: !!lead.email, received_at: lead.received_at },
       settings: settingsView(settings),
