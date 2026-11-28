@@ -1,0 +1,155 @@
+// End-to-end: a real lead store (PocketBase) and a real n8n on throwaway folders, all four
+// workflows imported and published, then the FRD acceptance criteria through real webhooks.
+// Needs `npm install` and scripts/get-pocketbase.ps1 first. Takes about a minute. Run: npm run test:e2e
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { spawn, execFileSync } = require("node:child_process");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
+
+const ROOT = path.join(__dirname, "..");
+const WIN = process.platform === "win32";
+const PB_BIN = path.join(ROOT, "bin", WIN ? "pocketbase.exe" : "pocketbase");
+const N8N_BIN = path.join(ROOT, "node_modules", ".bin", WIN ? "n8n.cmd" : "n8n");
+const PB_PORT = 8097, N8N_PORT = 5681;
+const PB = `http://127.0.0.1:${PB_PORT}`, HOOK = `http://localhost:${N8N_PORT}/webhook`;
+const SECRET = crypto.randomBytes(24).toString("hex");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let pbProc, n8nProc, tmp, token;
+const env = () => ({
+  ...process.env, WEBHOOK_SECRET: SECRET, PB_URL: PB, N8N_PUBLIC_URL: `http://localhost:${N8N_PORT}`, MESSAGE_MODE: "demo", ANTHROPIC_API_KEY: "",
+  N8N_USER_FOLDER: path.join(tmp, "n8n"), N8N_PORT: String(N8N_PORT), N8N_DIAGNOSTICS_ENABLED: "false", N8N_VERSION_NOTIFICATIONS_ENABLED: "false",
+  N8N_PERSONALIZATION_ENABLED: "false", N8N_SECURE_COOKIE: "false", N8N_BLOCK_ENV_ACCESS_IN_NODE: "false", GENERIC_TIMEZONE: "America/Detroit",
+});
+
+async function call(method, url, body, headers) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json", ...(headers || {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  return { status: res.status, body: await res.json().catch(() => ({})) };
+}
+const n8 = (route, body) => call("POST", PB + route, body, { "X-Webhook-Secret": SECRET });
+const adm = (method, p, body) => call(method, PB + p, body, { Authorization: token });
+const list = async (col, filter) => (await adm("GET", `/api/collections/${col}/records?perPage=200${filter ? "&filter=" + encodeURIComponent(filter) : ""}`)).body.items;
+async function waitFor(fn, ms = 30000) { const t0 = Date.now(); for (;;) { const v = await fn(); if (v) return v; if (Date.now() - t0 > ms) return v; await sleep(400); } }
+const leadByPhone = (p) => waitFor(async () => (await list("leads", `phone = '${p}'`))[0]);
+const iso = (ms) => new Date(ms).toISOString().replace("T", " ");
+
+test.before(async () => {
+  assert.ok(fs.existsSync(PB_BIN), "PocketBase missing: run scripts/get-pocketbase.ps1");
+  assert.ok(fs.existsSync(N8N_BIN), "n8n missing: run npm install");
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stl-e2e-"));
+  const pbDirs = ["--dir", path.join(tmp, "pb"), "--hooksDir", path.join(ROOT, "pb_hooks"), "--migrationsDir", path.join(ROOT, "pb_migrations")];
+  const pw = crypto.randomBytes(18).toString("base64url");
+  execFileSync(PB_BIN, ["superuser", "upsert", "e2e@example.test", pw, ...pbDirs], { stdio: "ignore" });
+  pbProc = spawn(PB_BIN, ["serve", ...pbDirs, "--publicDir", path.join(ROOT, "pb_public"), "--http", `127.0.0.1:${PB_PORT}`], { stdio: "ignore", env: env() });
+  for (const f of fs.readdirSync(path.join(ROOT, "n8n", "workflows")).filter((x) => x.endsWith(".json"))) {
+    const file = path.join(ROOT, "n8n", "workflows", f);
+    const id = JSON.parse(fs.readFileSync(file, "utf8")).id;
+    execFileSync(N8N_BIN, ["import:workflow", `--input=${file}`], { stdio: "ignore", env: env(), shell: WIN });
+    execFileSync(N8N_BIN, ["publish:workflow", `--id=${id}`], { stdio: "ignore", env: env(), shell: WIN });
+  }
+  n8nProc = spawn(N8N_BIN, ["start"], { stdio: "ignore", env: env(), shell: WIN });
+  const auth = await waitFor(async () => { try { const r = await call("POST", PB + "/api/collections/_superusers/auth-with-password", { identity: "e2e@example.test", password: pw }); return r.status === 200 && r.body; } catch (_) { return null; } });
+  token = auth.token;
+  // n8n says healthy a moment before its webhooks are registered: wait for a webhook to answer
+  const ready = await waitFor(async () => { try { return (await call("POST", `${HOOK}/lead/reply?key=probe`, {})).status === 200; } catch (_) { return false; } }, 120000);
+  assert.ok(ready, "n8n webhooks did not come up");
+});
+
+test.after(() => {
+  for (const p of [n8nProc, pbProc]) { try { if (WIN) execFileSync("taskkill", ["/pid", String(p.pid), "/T", "/F"], { stdio: "ignore" }); else p.kill(); } catch (_) {} }
+  try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {}
+});
+
+test("seed and closed data", async () => {
+  assert.equal((await list("leads")).length, 33);
+  for (const col of ["leads", "events", "messages", "settings"]) assert.notEqual((await call("GET", `${PB}/api/collections/${col}/records`)).status, 200, col);
+  assert.equal((await call("GET", `${PB}/api/desk/stats`)).status, 401);
+  assert.equal((await call("POST", `${PB}/api/n8n/intake`, {})).status, 401);
+});
+
+test("AC-01 + AC-02: form lead gets text, email and owner alert in under 60 s (template, no AI key)", async () => {
+  await call("POST", `${HOOK}/lead/form`, { name: "Rosa Delgado", phone: "(313) 555-0170", email: "rosa@example.com", zip: "48202", service: "AC repair", sms_consent: true });
+  const lead = await leadByPhone("+13135550170");
+  const msgs = await waitFor(async () => { const m = await list("messages", `lead = '${lead.id}'`); return m.length >= 3 && m; });
+  const sms = msgs.find((m) => m.channel === "sms" && m.purpose === "instant");
+  assert.equal(sms.written_by, "template");
+  assert.ok(msgs.some((m) => m.channel === "email") && msgs.some((m) => m.channel === "slack"));
+  const fresh = (await list("leads", `id = '${lead.id}'`))[0];
+  assert.ok(fresh.speed_to_lead_s < 60 && fresh.stage === "contacted" && fresh.next_touch_at);
+});
+
+test("AC-03: repeat within 24 h merges, no second reply", async () => {
+  await call("POST", `${HOOK}/lead/form`, { name: "Rosa D", phone: "313-555-0170", service: "AC", sms_consent: true });
+  await sleep(3000);
+  const leads = await list("leads", "phone = '+13135550170'");
+  assert.equal(leads.length, 1);
+  assert.equal((await list("messages", `lead = '${leads[0].id}' && purpose = 'instant' && channel = 'sms'`)).length, 1);
+  assert.equal((await list("events", `lead = '${leads[0].id}' && type = 'duplicate'`)).length, 1);
+});
+
+test("AC-04: no consent means email only", async () => {
+  await call("POST", `${HOOK}/lead/form`, { name: "Ken Ito", phone: "3135550171", email: "ken@example.com", service: "Furnace", sms_consent: false });
+  const lead = await leadByPhone("+13135550171");
+  const msgs = await waitFor(async () => { const m = await list("messages", `lead = '${lead.id}'`); return m.length >= 3 && m; });
+  assert.equal(msgs.find((m) => m.channel === "sms").status, "skipped");
+  assert.equal(msgs.find((m) => m.channel === "email").status, "logged");
+});
+
+test("AC-08: Meta and Google payloads; wrong keys create nothing", async () => {
+  const meta = { entry: [{ changes: [{ value: { leadgen_id: "4410001", field_data: [{ name: "full_name", values: ["Dana Park"] }, { name: "phone_number", values: ["+13135550172"] }], custom_disclaimer_responses: [{ checkbox_key: "sms_consent", is_checked: "1" }] } }] }] };
+  await call("POST", `${HOOK}/lead/meta`, meta, { "X-Webhook-Secret": SECRET });
+  await call("POST", `${HOOK}/lead/google`, { lead_id: "g1", google_key: SECRET, user_column_data: [{ column_id: "FULL_NAME", string_value: "Sam Okafor" }, { column_id: "PHONE_NUMBER", string_value: "+13135550173" }, { column_id: "SMS_CONSENT", string_value: "Yes" }] });
+  await call("POST", `${HOOK}/lead/google`, { lead_id: "g2", google_key: "wrong", user_column_data: [{ column_id: "FULL_NAME", string_value: "Evil" }, { column_id: "PHONE_NUMBER", string_value: "+13135550174" }] });
+  assert.equal((await leadByPhone("+13135550172")).source, "meta");
+  assert.equal((await leadByPhone("+13135550173")).source, "google");
+  await sleep(2000);
+  assert.equal((await list("leads", "phone = '+13135550174'")).length, 0);
+});
+
+test("AC-05: four follow-ups in order, quiet hours respected, then cold", async () => {
+  const lead = await leadByPhone("+13135550170");
+  const past = Date.now() - 8 * 86400000;
+  await adm("PATCH", `/api/collections/leads/records/${lead.id}`, { received_at: iso(past), next_touch_at: iso(past + 7200000) });
+  assert.deepEqual((await n8("/api/n8n/nurture/claim", { local_hour: 22 })).body.items, []);
+  const got = [];
+  for (let i = 0; i < 6; i++) got.push(...(await n8("/api/n8n/nurture/claim", { local_hour: 10 })).body.items.filter((x) => x.lead_id === lead.id));
+  assert.deepEqual(got.map((x) => `${x.purpose}:${x.channel}`), ["nurture_1:sms", "nurture_2:sms", "nurture_3:email", "nurture_4:sms"]);
+  assert.equal((await list("leads", `id = '${lead.id}'`))[0].stage, "cold");
+});
+
+test("AC-06: a reply through the webhook pauses follow-ups, acknowledges and alerts", async () => {
+  const lead = await leadByPhone("+13135550172");
+  await call("POST", `${HOOK}/lead/reply?key=${SECRET}`, { From: "+13135550172", Body: "tomorrow morning works" });
+  const fresh = await waitFor(async () => { const l = (await list("leads", `id = '${lead.id}'`))[0]; return l.stage === "replied" && l; });
+  assert.ok(fresh && !fresh.next_touch_at);
+  const msgs = await waitFor(async () => { const m = await list("messages", `lead = '${lead.id}' && (purpose = 'ack' || (purpose = 'alert' && body ~ 'tomorrow morning'))`); return m.length >= 2 && m; });
+  assert.ok(msgs, "ack + alert logged");
+});
+
+test("AC-07: STOP covers every enquiry from that number, and nothing is texted again", async () => {
+  // a second, older enquiry from the same number still in follow-up
+  // (created directly: intake would rightly merge it into today's lead as a repeat)
+  const r = await adm("POST", "/api/collections/leads/records", { source: "form", name: "Sam O", phone: "+13135550173", service: "Older enquiry", sms_consent: true,
+    received_at: iso(Date.now() - 3 * 86400000), stage: "nurture", nurture_step: 2, next_touch_at: iso(Date.now() - 60000) });
+  const older = r.body.id;
+  await call("POST", `${HOOK}/lead/reply?key=${SECRET}`, { From: "+13135550173", Body: "STOP" });
+  const stopped = await waitFor(async () => { const l = await list("leads", "phone = '+13135550173'"); return l.every((x) => x.stage === "stopped") && l; });
+  assert.ok(stopped && stopped.length === 2, "both enquiries opted out");
+  assert.equal((await n8("/api/n8n/nurture/claim", { local_hour: 10 })).body.items.filter((x) => x.lead_id === older).length, 0);
+  const s = await n8("/api/n8n/send", { lead_id: older, channel: "sms", purpose: "reactivation", body: "still need help?" });
+  assert.equal(s.body.status, "skipped");
+  // a brand-new enquiry from the same number is still never texted (phone-level opt-out)
+  const n = await n8("/api/n8n/intake", { source: "meta", name: "Sam New", phone: "+13135550173", service: "New", sms_consent: true, received_at: new Date(Date.now() + 2 * 86400000).toISOString() });
+  const s2 = await n8("/api/n8n/send", { lead_id: n.body.lead.id, channel: "sms", purpose: "instant", body: "hi" });
+  assert.equal(s2.body.status, "skipped");
+});
+
+test("AC-09: desk numbers match a hand count", async () => {
+  const leads = await list("leads"), replied = new Set((await list("events", "type = 'reply'")).map((e) => e.lead));
+  const now = Date.now(), t = (s) => Date.parse(s.replace(" ", "T"));
+  const s = (await adm("GET", "/api/desk/stats?days=30")).body;
+  const cur = leads.filter((l) => t(l.received_at) > now - 30 * 86400000 && t(l.received_at) <= now);
+  assert.equal(s.new_leads, cur.length);
+  assert.equal(s.replied, cur.filter((l) => replied.has(l.id)).length);
+  assert.equal(s.booked, cur.filter((l) => l.stage === "booked").length);
+});

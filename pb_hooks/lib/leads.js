@@ -147,6 +147,11 @@ function send(app, body) {
     to = $os.getenv("SLACK_WEBHOOK_URL") ? "slack" : "owner log";
   }
   if (lead && lead.getString("stage") === "stopped" && purpose !== "stop_confirm" && channel !== "slack") skip = "opted out (STOP)";
+  // Safety net: never text a number that replied STOP on any enquiry, even a newer one.
+  if (!skip && channel === "sms" && purpose !== "stop_confirm" && to) {
+    const stoppedElsewhere = app.findRecordsByFilter("leads", "phone = {:p} && stage = 'stopped'", "", 1, 0, { p: to });
+    if (stoppedElsewhere.length) skip = "number opted out (STOP) on another enquiry";
+  }
 
   let status = "logged", error = "";
   if (skip) { status = "skipped"; error = skip; }
@@ -291,10 +296,19 @@ function reply(app, body) {
   const vars = leadVars(lead, s);
   const now = nowIso();
 
+  // A number can belong to several lead records (enquiries more than 24 h apart).
+  const sameNumber = app.findRecordsByFilter("leads", "phone = {:p} && id != {:id}", "", 100, 0, { p: from, id: lead.id });
+
   if (R.isStop(text)) {
     const already = lead.getString("stage") === "stopped";
     lead.set("stage", "stopped"); lead.set("next_touch_at", ""); app.save(lead);
     addEvent(app, lead.id, "stop", `Replied "${text}": opted out of all texts`, now);
+    // STOP covers the number, not one record: opt out every other lead with it too.
+    for (const other of sameNumber) {
+      if (other.getString("stage") === "stopped") continue;
+      other.set("stage", "stopped"); other.set("next_touch_at", ""); app.save(other);
+      addEvent(app, other.id, "stop", `Same number replied "${text}" on another enquiry: opted out`, now);
+    }
     const items = [{ lead_id: lead.id, channel: "slack", purpose: "alert", body: `${lead.getString("name")} opted out (replied ${text}).` }];
     if (!already) items.unshift({ lead_id: lead.id, channel: "sms", purpose: "stop_confirm", body: R.render(s.getString("tpl_stop"), vars) });
     return { code: 200, body: { action: "stop", lead_id: lead.id, items } };
@@ -305,6 +319,12 @@ function reply(app, body) {
   const items = [{ lead_id: lead.id, channel: "slack", purpose: "alert", body: `${lead.getString("name")} replied: "${text}" (${lead.getString("service")}). Call or confirm: ${lead.getString("phone")}` }];
   if (prev === "stopped") {
     return { code: 200, body: { action: "reply_after_stop", lead_id: lead.id, items } }; // owner sees it; we text nothing back
+  }
+  // Any reply pauses every open sequence for this number, not just the newest enquiry.
+  for (const other of sameNumber) {
+    if (!["new", "contacted", "nurture"].includes(other.getString("stage"))) continue;
+    other.set("stage", "replied"); other.set("next_touch_at", ""); app.save(other);
+    addEvent(app, other.id, "stage_change", "Same number replied on another enquiry: follow-ups paused", now);
   }
   if (!["booked", "lost", "replied"].includes(prev)) {
     lead.set("stage", "replied"); lead.set("next_touch_at", ""); app.save(lead);
