@@ -73,7 +73,13 @@ migrate((app) => {
     ev("stage_change", `Contacted · first reply in ${speed} s`, t);
     for (let s = 1; s <= step; s++) {
       const at = received + [0, 2 * 3600000, DAY, 3 * DAY, 7 * DAY][s];
-      if (at < now) { msg(s === 3 ? "email" : "sms", "nurture_" + s, `Nurture touch ${s} for ${first}`, at); ev("message", `Sent ${s === 3 ? "email" : "sms"} (nurture_${s})`, at); }
+      const tpl = [, `Hi ${first}, just checking you got our text about ${svc}. Happy to find a time that suits you.`, `Hi ${first}, Peak Comfort HVAC here. Still need help with ${svc}? We have openings this week.`,
+        `Hi ${first},
+
+Just following up on your ${svc} request. Reply to this email or call +13135550100 and we'll get you booked.
+
+Peak Comfort HVAC`, `Hi ${first}, we'll stop texting about your ${svc} request. If you still need help, just reply here anytime.`][s];
+      if (at < now) { msg(s === 3 ? "email" : "sms", "nurture_" + s, tpl, at, s === 3 ? { subject: `Following up on your ${svc} request` } : {}); ev("message", `Sent ${s === 3 ? "email" : "sms"} (nurture_${s})`, at); }
     }
     if (replied) {
       const at = t + (4 + i % 30) * MIN;
@@ -84,6 +90,18 @@ migrate((app) => {
     if (stage === "booked") ev("stage_change", "Booked by office", t + 45 * MIN);
     if (stage === "stopped") { ev("stop", "Replied STOP", t + 20 * MIN); msg("sms", "stop_confirm", "You're unsubscribed from Peak Comfort HVAC texts. No more messages will be sent.", t + 20 * MIN + 2000); }
     if (stage === "cold") ev("stage_change", "No reply after day 7: cold", received + 7 * DAY + 60000);
+  });
+
+  // Older cold leads for the weekly reactivation (FR-14): 45 and 60 days old qualify, 120 days is too old.
+  [["Grace Ward", 45], ["Felix Moreau", 60], ["Iris Blake", 120]].forEach(([name, age], i) => {
+    const received = now - age * DAY;
+    const l = make("leads", {
+      name, phone: "+1313555" + String(260 + i).padStart(4, "0"), email: name.toLowerCase().replace(" ", ".") + "@example.com",
+      zip: "48203", service: services[(i + 2) % services.length], source: "form", sms_consent: true,
+      received_at: iso(received), first_reply_at: iso(received + 30000), speed_to_lead_s: 30, stage: "cold", nurture_step: 4, next_touch_at: "",
+    });
+    make("events", { lead: l.id, type: "received", detail: "form lead", at: iso(received) });
+    make("events", { lead: l.id, type: "stage_change", detail: "No reply after day 7: cold", at: iso(received + 7 * DAY + 60000) });
   });
 }, (app) => {
   for (const n of ["messages", "events", "leads", "settings"]) app.db().newQuery(`DELETE FROM ${n}`).execute();

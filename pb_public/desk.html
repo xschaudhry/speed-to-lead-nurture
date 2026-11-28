@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead desk · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Lead desk</h1>
+        <p>Peak Comfort HVAC · demo data · every new lead gets a reply in under 60 seconds</p>
+      </div>
+      <div class="range" role="group" aria-label="Date range">
+        <button data-days="7" class="on">7 days</button><button data-days="30">30 days</button><button data-days="90">90 days</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="deskrow">
+      <section class="panel">
+        <h2>Leads <small id="count"></small></h2>
+        <div class="range tabs" role="group" aria-label="Filter by stage" id="tabs"></div>
+        <div class="table-wrap">
+          <table class="tbl leads">
+            <thead><tr><th>Lead</th><th>Source</th><th>First reply</th><th>Stage</th><th>Next step</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button class="act soft more-btn" id="more" hidden>Load more</button>
+      </section>
+
+      <section class="panel detail" id="detail" aria-live="polite">
+        <p class="empty">Pick a lead to see its timeline.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>

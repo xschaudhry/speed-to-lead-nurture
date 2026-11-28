@@ -12,12 +12,13 @@ Two services work together:
 │                                 - 01-intake-instant-reply.json: 3 webhooks → map → save → AI draft → compose → SMS, email, alert
 │                                 - 02-nurture-scheduler.json: every minute → claim due follow-ups → send each
 │                                 - 03-inbound-reply.json: lead/reply webhook → handle reply/STOP → send each
+│                                 - 04-reactivation.json: Mondays 10:00 → claim cold leads (30–90 days) → send each
 ├── n8n_data/                   n8n's own runtime data: credentials, executions, SQLite (NOT committed)
 ├── pb_hooks/                   OUR server code for the lead store
 │                                 - n8n.pb.js: /api/n8n/intake, /compose, /send, /nurture/claim, /reply (shared secret), /api/public/config
 │                                 - lib/rules.js: pure rules (phone/email, validation, AI safety check); lib/leads.js: intake, compose, sending layer
 ├── pb_migrations/              OUR schema + demo seed (committed)
-├── pb_public/                  OUR pages: quote.html + thanks.html (M2); lead desk, message log, settings (M4)
+├── pb_public/                  OUR pages: quote.html + thanks.html (customers); desk, messages, settings (owner; common.js + app.css shared with project 09)
 ├── pb_data/                    lead store database (NOT committed)
 ├── scripts/
 │   ├── get-pocketbase.ps1      downloads + checksum-verifies PocketBase into bin/

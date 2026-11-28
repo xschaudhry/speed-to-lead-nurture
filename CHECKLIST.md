@@ -15,7 +15,7 @@ Source repo: https://github.com/n8n-io/n8n · Offer it proves: Speed-to-Lead Sys
 - [x] Branding, demo data and copy replaced (Peak Comfort HVAC seed: 30 leads; quote form from the approved mockup)
 - [x] Feature 1 working end to end: form / Meta / Google → n8n → lead store → AI or template text + email + owner alert (AC-01 to AC-04, AC-08 pass, 28 Nov 2026)
 - [x] Feature 2 working: nurture schedule (+2 h, day 1, day 3, day 7) with quiet hours, inbound replies pause + alert, STOP opts out for good (AC-05, AC-06, AC-07 pass, 28 Nov 2026)
-- [ ] Feature 3 working
+- [x] Feature 3 working: lead desk (KPIs, list, timeline, book/lost/stop, demo reply), message log, settings, weekly reactivation (AC-09 numbers match a hand count, no overflow at 390 px, 28 Nov 2026)
 - [ ] Commits are small and clearly named
 
 ## 3. Quality

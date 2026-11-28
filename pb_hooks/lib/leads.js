@@ -314,4 +314,72 @@ function reply(app, body) {
   return { code: 200, body: { action: "reply", lead_id: lead.id, items } };
 }
 
-module.exports = { secretOk, intake, send, compose, claimDue, reply, getSettings, settingsView, addEvent, messageMode };
+// ---------- M4: lead desk + reactivation ----------
+
+function deskStats(app, days) {
+  const nowMs = Date.now();
+  const from = nowIso(nowMs - 2 * days * R.DAY_MS).replace("T", " ");
+  const repliedIds = new Set(app.findRecordsByFilter("events", "type = 'reply'", "", 100000, 0).map((e) => e.getString("lead")));
+  const leads = app.findRecordsByFilter("leads", "received_at >= {:from} || ((stage = 'contacted' || stage = 'nurture') && next_touch_at != '')", "", 100000, 0, { from })
+    .map((l) => ({
+      received_at: l.getString("received_at"), stage: l.getString("stage"), next_touch_at: l.getString("next_touch_at"),
+      speed_to_lead_s: l.getString("first_reply_at") ? l.getInt("speed_to_lead_s") : null, has_reply: repliedIds.has(l.id),
+    }));
+  return R.deskStats(leads, nowMs, days);
+}
+
+// FR-12: owner actions from the lead desk. Every one ends the follow-up sequence (BR-03).
+function deskAction(app, id, action) {
+  const map = { booked: ["booked", "Marked booked"], lost: ["lost", "Marked lost"], stop: ["stopped", "Owner stopped all messages"] };
+  if (!map[action]) return { code: 400, body: { message: "action must be booked, lost or stop" } };
+  let lead;
+  try { lead = app.findRecordById("leads", id); } catch (_) { return { code: 404, body: { message: "lead not found" } }; }
+  lead.set("stage", map[action][0]); lead.set("next_touch_at", "");
+  app.save(lead);
+  addEvent(app, lead.id, action === "stop" ? "stop" : "stage_change", map[action][1]);
+  return { code: 200, body: { stage: map[action][0] } };
+}
+
+// Demo only: lets the owner try the reply/STOP flow from the desk without a phone or Twilio.
+// Runs the same reply logic, then sends what it returns through the same sending layer.
+function simulateReply(app, id, text) {
+  let lead;
+  try { lead = app.findRecordById("leads", id); } catch (_) { return { code: 404, body: { message: "lead not found" } }; }
+  if (!lead.getString("phone")) return { code: 400, body: { message: "this lead has no phone number" } };
+  const r = reply(app, { from: lead.getString("phone"), text });
+  if (r.code !== 200) return r;
+  for (const item of r.body.items) send(app, item);
+  return { code: 200, body: { action: r.body.action, sent: r.body.items.length } };
+}
+
+// FR-14: weekly, one "still need help?" text (or email) to cold leads from 30 to 90 days ago.
+function claimReactivation(app, body) {
+  body = body || {};
+  const s = getSettings(app);
+  const hour = Number(body.local_hour);
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) return { code: 400, body: { message: "local_hour (0-23) is required" } };
+  if (R.isQuiet(hour, s.getInt("quiet_start_hour"), s.getInt("quiet_end_hour"))) return { code: 200, body: { quiet: true, items: [] } };
+  const nowMs = Date.now();
+  const lo = nowIso(nowMs - 97 * R.DAY_MS).replace("T", " "), hi = nowIso(nowMs - 37 * R.DAY_MS).replace("T", " ");
+  const cands = app.findRecordsByFilter("leads", "stage = 'cold' && received_at >= {:lo} && received_at <= {:hi}", "received_at", 200, 0, { lo, hi });
+  const items = [];
+  for (const c of cands) {
+    let item = null;
+    app.runInTransaction((tx) => {
+      const lead = tx.findRecordById("leads", c.id);
+      const view = { stage: lead.getString("stage"), received_at: lead.getString("received_at"), last_reactivated_at: lead.getString("last_reactivated_at") };
+      if (!R.reactivationDue(view, nowMs)) return;
+      const smsOk = !!(lead.getString("phone") && lead.getBool("sms_consent")), emailOk = !!lead.getString("email");
+      const channel = smsOk ? "sms" : emailOk ? "email" : "";
+      lead.set("last_reactivated_at", nowIso(nowMs)); tx.save(lead);
+      if (!channel) { addEvent(tx, lead.id, "note", "Reactivation skipped: no way to reach this lead"); return; }
+      const vars = leadVars(lead, s);
+      addEvent(tx, lead.id, "note", "Reactivation message queued");
+      item = { lead_id: lead.id, channel, purpose: "reactivation", subject: channel === "email" ? R.render("Still need help with {service}?", vars) : "", body: R.render(s.getString("tpl_reactivation"), vars) };
+    });
+    if (item) items.push(item);
+  }
+  return { code: 200, body: { quiet: false, items } };
+}
+
+module.exports = { secretOk, intake, send, compose, claimDue, reply, deskStats, deskAction, simulateReply, claimReactivation, getSettings, settingsView, addEvent, messageMode };

@@ -99,7 +99,44 @@ function dueAt(receivedMs, offsets, step) {
   return typeof m === "number" ? receivedMs + m * 60000 : null;
 }
 
+// ---------- M4: lead desk numbers (FR-11) and reactivation (FR-14) ----------
+
+// leads: [{received_at, speed_to_lead_s, stage, has_reply, next_touch_at}]. A lead counts in a
+// period by when it came in. "Replied" = the lead texted back at least once (has a reply event).
+function periodLeads(leads, fromMs, toMs) {
+  return leads.filter((l) => { const t = Date.parse(String(l.received_at).replace(" ", "T")); return t > fromMs && t <= toMs; });
+}
+function deskStats(leads, nowMs, days) {
+  const cur = periodLeads(leads, nowMs - days * DAY_MS, nowMs);
+  const prev = periodLeads(leads, nowMs - 2 * days * DAY_MS, nowMs - days * DAY_MS);
+  const speeds = cur.map((l) => l.speed_to_lead_s).filter((s) => typeof s === "number" && s >= 0);
+  const replied = cur.filter((l) => l.has_reply).length;
+  const booked = cur.filter((l) => l.stage === "booked").length;
+  const nurturing = leads.filter((l) => (l.stage === "contacted" || l.stage === "nurture") && l.next_touch_at);
+  const dueToday = nurturing.filter((l) => Date.parse(String(l.next_touch_at).replace(" ", "T")) <= nowMs + DAY_MS).length;
+  return {
+    days,
+    new_leads: cur.length, prev_new_leads: prev.length,
+    median_speed_s: median(speeds), under_60_pct: speeds.length ? speeds.filter((s) => s < 60).length / speeds.length : null,
+    replied, replied_pct: cur.length ? replied / cur.length : null,
+    booked, booked_pct: cur.length ? booked / cur.length : null,
+    in_nurture: nurturing.length, next_touch_today: dueToday,
+  };
+}
+
+// FR-14: cold leads that came in 37 to 97 days ago (cold since day 7, so cold 30 to 90 days),
+// not reactivated in the last 90 days. Returns true if this lead should get the one reactivation text.
+function reactivationDue(lead, nowMs) {
+  if (lead.stage !== "cold") return false;
+  const recv = Date.parse(String(lead.received_at).replace(" ", "T"));
+  const age = nowMs - recv;
+  if (!(age >= 37 * DAY_MS && age <= 97 * DAY_MS)) return false;
+  const last = lead.last_reactivated_at ? Date.parse(String(lead.last_reactivated_at).replace(" ", "T")) : NaN;
+  return isNaN(last) || nowMs - last >= 90 * DAY_MS;
+}
+
 module.exports = {
   DAY_MS, DUPLICATE_WINDOW_MS, SOURCES, normPhone, normEmail, cleanLead, firstName, render, guardAiText, median,
   NURTURE_STEPS, NURTURE_CHANNEL, STOP_WORDS, isStop, isQuiet, nurtureChannel, dueAt,
+  deskStats, reactivationDue,
 };

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head"><div><h1>Settings</h1><p>Business details, booking times, follow-up timing and message wording.</p></div></header>
+    <form id="form" class="settings" novalidate>
+      <section class="panel">
+        <h2>Business</h2>
+        <div class="grid2">
+          <label>Business name<input name="business_name" required maxlength="120"></label>
+          <label>Business phone<input name="business_phone" maxlength="30" inputmode="tel"></label>
+          <label>First time offered <small>used in the first text</small><input name="booking_window_1" maxlength="80" placeholder="tomorrow 8 to 10 am"></label>
+          <label>Second time offered<input name="booking_window_2" maxlength="80" placeholder="Thursday after 2 pm"></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Follow-up timing</h2>
+        <div class="grid3">
+          <label>Follow-up 1 <small>minutes after the lead</small><input name="nurture_1_minutes" type="number" min="1" step="1"></label>
+          <label>Follow-up 2 <small>minutes</small><input name="nurture_2_minutes" type="number" min="1" step="1"></label>
+          <label>Follow-up 3 <small>minutes (email)</small><input name="nurture_3_minutes" type="number" min="1" step="1"></label>
+          <label>Follow-up 4 <small>minutes (last)</small><input name="nurture_4_minutes" type="number" min="1" step="1"></label>
+          <label>Quiet from <small>hour, 0–24</small><input name="quiet_start_hour" type="number" min="0" max="24" step="1"></label>
+          <label>Quiet until <small>hour, 0–24</small><input name="quiet_end_hour" type="number" min="0" max="24" step="1"></label>
+          <label>Time zone <small>set in n8n (GENERIC_TIMEZONE)</small><input name="time_zone" maxlength="60" readonly></label>
+          <label>Owner alerts<select name="owner_alert"><option value="log">Logged only</option><option value="slack">Slack (SLACK_WEBHOOK_URL)</option></select></label>
+        </div>
+        <p class="hint" id="timing"></p>
+      </section>
+      <section class="panel">
+        <h2>Message wording</h2>
+        <p class="hint">Placeholders: <code>{first_name}</code> <code>{business_name}</code> <code>{service}</code> <code>{business_phone}</code>. First text also: <code>{window_1}</code> <code>{window_2}</code>. Keep "Reply STOP to opt out" in the first text.</p>
+        <label>First text (template, used when AI is off or fails)<textarea name="tpl_instant_sms" rows="3" maxlength="480"></textarea><small class="count" data-for="tpl_instant_sms"></small></label>
+        <label>First email subject<input name="tpl_instant_email_subject" maxlength="160"></label>
+        <label>First email<textarea name="tpl_instant_email" rows="5" maxlength="2000"></textarea></label>
+        <label>Follow-up 1 (text)<textarea name="tpl_nurture_1" rows="2" maxlength="480"></textarea><small class="count" data-for="tpl_nurture_1"></small></label>
+        <label>Follow-up 2 (text)<textarea name="tpl_nurture_2" rows="2" maxlength="480"></textarea><small class="count" data-for="tpl_nurture_2"></small></label>
+        <label>Follow-up 3 (email)<textarea name="tpl_nurture_3" rows="4" maxlength="2000"></textarea></label>
+        <label>Follow-up 4 (last text)<textarea name="tpl_nurture_4" rows="2" maxlength="480"></textarea><small class="count" data-for="tpl_nurture_4"></small></label>
+        <label>Reply acknowledgement<textarea name="tpl_ack" rows="2" maxlength="480"></textarea></label>
+        <label>STOP confirmation<textarea name="tpl_stop" rows="2" maxlength="480"></textarea></label>
+        <label>Reactivation (once, 30 to 90 days after going cold)<textarea name="tpl_reactivation" rows="2" maxlength="480"></textarea></label>
+        <div class="preview"><b>First text preview</b><span id="preview"></span></div>
+      </section>
+      <div class="savebar"><span class="err" id="err" role="alert"></span><button type="submit" class="act" id="save">Save settings</button></div>
+    </form>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
