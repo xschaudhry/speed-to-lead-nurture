@@ -2,7 +2,7 @@
 
 **Every new lead gets a personal text and email in under 60 seconds, day or night, then a polite follow-up sequence until they reply, book or say STOP.**
 
-Built on **n8n** for the automation and a small PocketBase "lead store" as the mini-CRM. Leads come in from a website quote form, Meta lead ads, Google lead forms or the 9-question survey from project 02 (Cold survey leads skip the instant text and go straight to follow-ups). Claude writes the first text, with a safe template fallback, and an owner alert goes out with it. Follow-ups go at +2 h, day 1, day 3 and day 7 outside quiet hours. A reply pauses everything and alerts the owner, STOP opts the number out for good, and cold leads get one reactivation message 30 to 90 days later. The lead desk shows speed-to-lead and every lead's timeline to the second.
+Built on **n8n** for the automation and a small PocketBase "lead store" as the mini-CRM. Leads come in from a website quote form, Meta lead ads, Google lead forms or the 9-question survey from project 02 (Cold survey leads skip the instant text and go straight to follow-ups). Claude writes the first text, with a safe template fallback, and an owner alert goes out with it. With project 03 connected (`BOOKING_API`), the first text links to real free times instead of offering two fixed ones. Follow-ups go at +2 h, day 1, day 3 and day 7 outside quiet hours. A reply pauses everything and alerts the owner, STOP opts the number out for good, and cold leads get one reactivation message 30 to 90 days later. The lead desk shows speed-to-lead and every lead's timeline to the second.
 
 Built by TRXmode AI Systems as portfolio project 01 of 10. It's a working demo of our *Speed-to-Lead System* and *Lead Nurture & Reactivation* offers for service businesses. **All data is demo data:** "Peak Comfort HVAC" is a fictional company and the phone numbers use the reserved 555-01xx range.
 
@@ -72,9 +72,9 @@ Business name, booking times, follow-up timing, quiet hours and every message te
 
 ## Tests
 ```powershell
-npm test            # all 22
+npm test            # all 23
 npm run test:unit   # 12 unit tests on the rules
-npm run test:e2e    # 10 end-to-end tests: real lead store + real n8n, AC-01 to AC-09 + survey hand-off (~100 s)
+npm run test:e2e    # 11 end-to-end tests: real lead store + real n8n, AC-01 to AC-09, survey hand-off, booking link (~100 s)
 ```
 
 ## Project layout
