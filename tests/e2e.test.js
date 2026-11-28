@@ -54,7 +54,7 @@ test.before(async () => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stl-e2e-"));
   await new Promise((r) => bookStub.listen(BOOK_PORT, "127.0.0.1", r));
   const pbDirs = ["--dir", path.join(tmp, "pb"), "--hooksDir", path.join(ROOT, "pb_hooks"), "--migrationsDir", path.join(ROOT, "pb_migrations")];
-  const pw = crypto.randomBytes(18).toString("base64url");
+  const pw = "p" + crypto.randomBytes(18).toString("base64url"); // never starts with "-" (read as a flag)
   execFileSync(PB_BIN, ["superuser", "upsert", "e2e@example.test", pw, ...pbDirs], { stdio: "ignore" });
   pbProc = spawn(PB_BIN, ["serve", ...pbDirs, "--publicDir", path.join(ROOT, "pb_public"), "--http", `127.0.0.1:${PB_PORT}`], { stdio: "ignore", env: env() });
   for (const f of fs.readdirSync(path.join(ROOT, "n8n", "workflows")).filter((x) => x.endsWith(".json"))) {
