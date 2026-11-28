@@ -1,0 +1,417 @@
+{
+  "id": "stl01Intake00001",
+  "name": "01 Intake + instant reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead/form",
+        "responseMode": "onReceived",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "6ab363d1-7041-52dd-900b-434b59667c7e",
+      "name": "Website form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5cab0bb5-cfce-503c-8f6e-cf40a003fd04"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead/meta",
+        "responseMode": "onReceived",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "08ea763f-27d0-5723-a985-35b46577f561",
+      "name": "Meta lead ad",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "aa16d3c6-8121-5109-8721-9c431e966936"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead/google",
+        "responseMode": "onReceived",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "873ce6bc-42a2-5707-b882-786ae69ce57c",
+      "name": "Google lead form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "78046dff-0f74-58c8-8887-a17cbf8f4b4b"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Website quote form (pb_public/quote.html). Drops bot submissions (honeypot field).\nconst out = [];\nfor (const item of $input.all()) {\n  const b = item.json.body || {};\n  if (b.company) continue; // honeypot: humans never fill this hidden field\n  out.push({ json: {\n    source: 'form', name: b.name, phone: b.phone, email: b.email, zip: b.zip, service: b.service,\n    sms_consent: b.sms_consent === true || b.sms_consent === 'true' || b.sms_consent === 'on',\n    received_at: new Date().toISOString(), external_ref: '',\n  }});\n}\nreturn out;"
+      },
+      "id": "533d6ca6-df86-5546-b97c-2e1fe24ccb92",
+      "name": "Map form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Meta lead ad, in the lead-retrieval shape (what you get after fetching the leadgen_id).\n// Demo protection: shared secret header. Live Meta webhooks use the X-Hub-Signature-256 check instead.\nconst out = [];\nfor (const item of $input.all()) {\n  if ((item.json.headers || {})['x-webhook-secret'] !== $env.WEBHOOK_SECRET) throw new Error('Meta webhook: bad secret');\n  for (const entry of (item.json.body.entry || [])) for (const ch of (entry.changes || [])) {\n    const v = ch.value || {};\n    const f = Object.fromEntries((v.field_data || []).map((x) => [x.name, (x.values || [])[0]]));\n    const consent = (v.custom_disclaimer_responses || []).some((d) => d.checkbox_key === 'sms_consent' && String(d.is_checked) === '1');\n    out.push({ json: {\n      source: 'meta', name: f.full_name, phone: f.phone_number, email: f.email, zip: f.zip_code, service: f.service || v.ad_name || 'Meta lead ad',\n      sms_consent: consent, received_at: new Date().toISOString(), external_ref: String(v.leadgen_id || ''),\n    }});\n  }\n}\nreturn out;"
+      },
+      "id": "e3f997d9-5a3d-5d7d-857b-fc33f8fd1730",
+      "name": "Map Meta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Google Ads lead form webhook. Google sends the key you set in the form as google_key.\nconst out = [];\nfor (const item of $input.all()) {\n  const b = item.json.body || {};\n  if (b.google_key !== $env.WEBHOOK_SECRET) throw new Error('Google webhook: bad key');\n  const c = Object.fromEntries((b.user_column_data || []).map((x) => [x.column_id, x.string_value]));\n  out.push({ json: {\n    source: 'google', name: c.FULL_NAME, phone: c.PHONE_NUMBER, email: c.EMAIL, zip: c.POSTAL_CODE, service: c.SERVICE || 'Google lead form',\n    sms_consent: String(c.SMS_CONSENT || '').toLowerCase() === 'yes', received_at: new Date().toISOString(), external_ref: String(b.lead_id || ''),\n  }});\n}\nreturn out;"
+      },
+      "id": "348cedfc-9e2c-5547-8463-da697c9b1eae",
+      "name": "Map Google",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/intake",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "91ddbe6e-b1cb-5063-b0a7-f52dc17eec77",
+      "name": "Save lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// FR-04: duplicates (same phone or email in 24 h) were merged by the lead store; no second instant reply.\nreturn $input.all().filter((i) => i.json.duplicate === false);"
+      },
+      "id": "a77fcba4-eb39-54b2-8eaf-0e73bf8db668",
+      "name": "New leads only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// FR-06: Claude writes a short personal first text. 15 s timeout; any problem -> template (Compose step).\nconst key = $env.ANTHROPIC_API_KEY;\nconst model = $env.ANTHROPIC_MODEL || 'claude-opus-5-5';\nconst out = [];\nfor (const item of $input.all()) {\n  const { lead, settings } = item.json;\n  let ai_raw = '', ai_note = '';\n  if (!key) {\n    ai_note = '';  // no key configured: templates only (D-2), nothing to report\n  } else {\n    const system = `You write the first text message from ${settings.business_name}, a home-service company, to someone who just asked for help. `\n      + `Rules: under 280 characters. Friendly and plain. Use their first name. Acknowledge what they asked about. `\n      + `Offer exactly these two times: \"${settings.booking_window_1}\" or \"${settings.booking_window_2}\", and ask which works. `\n      + `Say it is ${settings.business_name}. No prices, no promises, no technical advice, no links. `\n      + `End with \"Reply STOP to opt out.\" Output only the message text.`;\n    const user = `First name: ${lead.first_name}. They asked about: ${lead.service}. ZIP: ${lead.zip || 'unknown'}. Came from: ${lead.source}.`;\n    try {\n      const res = await this.helpers.httpRequest({\n        method: 'POST', url: 'https://api.anthropic.com/v1/messages', json: true, timeout: 15000,\n        headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'content-type': 'application/json' },\n        body: { model, max_tokens: 2048, output_config: { effort: 'low' }, fallbacks: 'default', system, messages: [{ role: 'user', content: user }] },\n      });\n      if (res.stop_reason === 'refusal') ai_note = 'AI declined the request: template used';\n      else ai_raw = (res.content || []).filter((b) => b.type === 'text').map((b) => b.text).join(' ').trim();\n    } catch (err) {\n      ai_note = 'AI error or timeout, template used: ' + String(err.message || err).slice(0, 120);\n    }\n  }\n  out.push({ json: { lead_id: lead.id, ai_raw, ai_note } });\n}\nreturn out;"
+      },
+      "id": "3011f393-f5ec-57ec-bb16-bc6c619d2591",
+      "name": "AI draft (Claude)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/compose",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "b851870f-013c-52bc-a900-89ff51a59597",
+      "name": "Compose message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Compose message').item.json.lead_id, channel: 'sms', purpose: 'instant', body: $('Compose message').item.json.sms, written_by: $('Compose message').item.json.written_by }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "4c3aaa82-4caa-588b-8cab-0145f5601c9b",
+      "name": "Send SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Compose message').item.json.lead_id, channel: 'email', purpose: 'instant', subject: $('Compose message').item.json.email_subject, body: $('Compose message').item.json.email_body, written_by: 'template' }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "5e1b6cd1-fa2d-5088-b04f-9cac9e6cfdfd",
+      "name": "Send email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Compose message').item.json.lead_id, channel: 'slack', purpose: 'alert', body: $('Compose message').item.json.alert.replace('{speed}', String($('Send SMS').item.json.speed_to_lead_s ?? $('Send email').item.json.speed_to_lead_s ?? '?')) }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "9479152b-b19d-5268-9369-66452deb99f0",
+      "name": "Owner alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Website form": {
+      "main": [
+        [
+          {
+            "node": "Map form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta lead ad": {
+      "main": [
+        [
+          {
+            "node": "Map Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google lead form": {
+      "main": [
+        [
+          {
+            "node": "Map Google",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map form": {
+      "main": [
+        [
+          {
+            "node": "Save lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Meta": {
+      "main": [
+        [
+          {
+            "node": "Save lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Google": {
+      "main": [
+        [
+          {
+            "node": "Save lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save lead": {
+      "main": [
+        [
+          {
+            "node": "New leads only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New leads only": {
+      "main": [
+        [
+          {
+            "node": "AI draft (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI draft (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Compose message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose message": {
+      "main": [
+        [
+          {
+            "node": "Send SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SMS": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Owner alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

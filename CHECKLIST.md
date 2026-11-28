@@ -12,8 +12,8 @@ Source repo: https://github.com/n8n-io/n8n · Offer it proves: Speed-to-Lead Sys
 - [x] Repo created, first commit
 
 ## 2. Build
-- [ ] Branding, demo data and copy replaced
-- [ ] Feature 1 working end to end
+- [x] Branding, demo data and copy replaced (Peak Comfort HVAC seed: 30 leads; quote form from the approved mockup)
+- [x] Feature 1 working end to end: form / Meta / Google → n8n → lead store → AI or template text + email + owner alert (AC-01 to AC-04, AC-08 pass, 28 Nov 2026)
 - [ ] Feature 2 working
 - [ ] Feature 3 working
 - [ ] Commits are small and clearly named

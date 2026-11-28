@@ -9,10 +9,13 @@ Two services work together:
 ├── bin/pocketbase.exe          PocketBase 0.40.6 (not committed; scripts/get-pocketbase.ps1)
 ├── node_modules/               n8n and its dependencies (not committed; npm install)
 ├── n8n/workflows/              OUR n8n workflows as exported JSON (committed, importable)
+│                                 - 01-intake-instant-reply.json: 3 webhooks → map → save → AI draft → compose → SMS, email, alert
 ├── n8n_data/                   n8n's own runtime data: credentials, executions, SQLite (NOT committed)
-├── pb_hooks/                   OUR server code for the lead store (*.pb.js + lib/)
+├── pb_hooks/                   OUR server code for the lead store
+│                                 - n8n.pb.js: /api/n8n/intake, /compose, /send (shared secret), /api/public/config
+│                                 - lib/rules.js: pure rules (phone/email, validation, AI safety check); lib/leads.js: intake, compose, sending layer
 ├── pb_migrations/              OUR schema + demo seed (committed)
-├── pb_public/                  OUR pages: quote form, thank-you, lead desk, message log, settings
+├── pb_public/                  OUR pages: quote.html + thanks.html (M2); lead desk, message log, settings (M4)
 ├── pb_data/                    lead store database (NOT committed)
 ├── scripts/
 │   ├── get-pocketbase.ps1      downloads + checksum-verifies PocketBase into bin/

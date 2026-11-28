@@ -1,0 +1,42 @@
+/* Customer pages (S1 quote form, S2 thank-you). Original design from the approved FRD
+   mockups; patterns (service tiles, step bar, docked CTA) studied from Dribbble quote-flow shots. */
+:root { --ink:#141a26; --muted:#667085; --faint:#8a93a6; --line:#dde2ea; --soft:#f5f7fa; --side:#121826; --accent:#ff7a45; --gold:#ffb547; --good:#12855a; --good-bg:#e7f6ee; --bad:#c2410c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: #eef1f6; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; border: 0; }
+[hidden] { display: none !important; }
+.page { min-height: 100%; max-width: 480px; margin: 0 auto; background: #fff; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+@media (min-width: 520px) { body { padding: 32px 0; } .page { min-height: 760px; border-radius: 28px; box-shadow: 0 24px 48px rgba(16,24,40,.12); } }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; margin-bottom: 20px; }
+.brand i { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--gold), var(--accent)); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+h1 { font-size: 26px; line-height: 1.2; margin-bottom: 6px; } .lead { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.steps { display: flex; gap: 6px; margin: 16px 0 4px; } .steps span { flex: 1; height: 4px; border-radius: 2px; background: #e6eaf2; transition: background .2s; } .steps .on { background: var(--accent); }
+form { display: flex; flex-direction: column; flex: 1; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+legend, .lbl { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; padding: 0; display: block; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tiles label { position: relative; }
+.tiles input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tiles span { display: flex; flex-direction: column; gap: 6px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 600; min-height: 74px; }
+.tiles span b { font-size: 20px; font-weight: 400; }
+.tiles input:checked + span { border-color: var(--side); background: var(--side); color: #fff; }
+.tiles input:focus-visible + span, .field input:focus, .consent input:focus-visible { outline: 3px solid #3056d3; outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; }
+.field small { font-weight: 400; color: var(--faint); }
+.field input { font: inherit; font-size: 16px; font-weight: 400; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; color: var(--ink); }
+.field input[aria-invalid="true"] { border-color: var(--bad); }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 14px; cursor: pointer; }
+.consent input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--side); }
+.err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 10px; }
+.grow { flex: 1; min-height: 16px; }
+.dock { position: sticky; bottom: 0; background: linear-gradient(to top, #fff 75%, transparent); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cta { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 52px; border-radius: 14px; background: var(--side); color: #fff; font-weight: 600; font-size: 15.5px; text-decoration: none; }
+.cta:disabled { opacity: .6; cursor: wait; } .cta.soft { background: var(--soft); color: var(--ink); }
+.fine { font-size: 12px; color: var(--faint); text-align: center; }
+.badge { width: 64px; height: 64px; border-radius: 50%; background: var(--good-bg); color: var(--good); display: grid; place-items: center; font-size: 30px; margin: 24px 0 18px; }
+.timer { margin: 18px 0; background: var(--soft); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+.timer b { font-size: 26px; color: var(--good); } .timer span { font-size: 13px; color: #475066; line-height: 1.35; }
+.list { list-style: none; padding: 0; font-size: 14px; color: #344054; display: flex; flex-direction: column; gap: 9px; }
+.list li::before { content: "✓"; color: var(--good); font-weight: 700; margin-right: 8px; }

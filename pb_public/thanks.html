@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Thanks</title>
+<link rel="stylesheet" href="public.css">
+</head>
+<body>
+<main class="page">
+  <header class="brand"><i aria-hidden="true">P</i><span class="biz">Peak Comfort HVAC</span></header>
+  <div class="badge" aria-hidden="true">✓</div>
+  <h1 id="t">Got it!</h1>
+  <p class="lead" id="sub">Check your phone. Our text is on its way.</p>
+  <div class="timer"><b>&lt;60s</b><span>That's how long you'll wait for a reply. Even at 10 pm on a Sunday.</span></div>
+  <ul class="list" id="next">
+    <li>We'll offer two times that work this week</li>
+    <li>Reply to the text to book, or call us</li>
+    <li>Reply STOP anytime to opt out</li>
+  </ul>
+  <div class="grow"></div>
+  <div class="dock"><a class="cta soft" id="call" hidden>Call us</a></div>
+</main>
+<script>
+(() => {
+  const p = new URLSearchParams(location.search);
+  const name = (p.get("n") || "").replace(/[^\p{L}\p{M}' -]/gu, "").slice(0, 40);
+  if (name) document.getElementById("t").textContent = `Got it, ${name}!`;
+  if (p.get("sms") === "0") {
+    document.getElementById("sub").textContent = "Check your email. Our reply is on its way.";
+    document.getElementById("next").lastElementChild.remove();
+  }
+  fetch("/api/public/config").then((r) => r.json()).then((c) => {
+    document.querySelectorAll(".biz").forEach((el) => (el.textContent = c.business_name));
+    if (c.business_phone) {
+      const a = document.getElementById("call");
+      a.href = "tel:" + c.business_phone;
+      a.textContent = "Call " + c.business_phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
+      a.hidden = false;
+    }
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

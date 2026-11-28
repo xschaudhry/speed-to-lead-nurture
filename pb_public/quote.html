@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get a fast quote</title>
+<link rel="stylesheet" href="public.css">
+</head>
+<body>
+<main class="page">
+  <header class="brand"><i aria-hidden="true">P</i><span class="biz">Peak Comfort HVAC</span></header>
+  <h1>Get a fast quote</h1>
+  <p class="lead">We text you back in under a minute, day or night.</p>
+  <div class="steps" aria-hidden="true"><span class="on"></span><span id="st2"></span><span id="st3"></span></div>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>What do you need?</legend>
+      <div class="tiles">
+        <label><input type="radio" name="service" value="AC repair" required><span><b aria-hidden="true">❄</b>AC repair</span></label>
+        <label><input type="radio" name="service" value="Furnace or heat"><span><b aria-hidden="true">🔥</b>Furnace / heat</span></label>
+        <label><input type="radio" name="service" value="New system quote"><span><b aria-hidden="true">🏠</b>New system</span></label>
+        <label><input type="radio" name="service" value="Maintenance"><span><b aria-hidden="true">🔧</b>Maintenance</span></label>
+      </div>
+    </fieldset>
+
+    <label class="field">Your name<input name="name" autocomplete="name" maxlength="120" required></label>
+    <label class="field">Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(313) 555-0110" required></label>
+    <label class="field"><span>Email <small>(optional)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
+    <label class="field">ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></label>
+    <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+
+    <label class="consent"><input type="checkbox" name="sms_consent" checked>
+      <span>I agree to get texts from <span class="biz">Peak Comfort HVAC</span> about my request. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+
+    <p class="err" id="err" role="alert"></p>
+    <div class="grow"></div>
+    <div class="dock">
+      <button type="submit" class="cta" id="go">Text me a quote</button>
+      <p class="fine">No spam. We only contact you about this request.</p>
+    </div>
+  </form>
+</main>
+<script src="quote.js"></script>
+</body>
+</html>
