@@ -28,6 +28,20 @@ routerAdd("POST", "/api/n8n/compose", (e) => {
   return e.json(r.code, r.body);
 });
 
+routerAdd("POST", "/api/n8n/nurture/claim", (e) => {
+  const L = require(`${__hooks}/lib/leads.js`);
+  if (!L.secretOk(e.request.header.get("X-Webhook-Secret"))) return e.json(401, { message: "unauthorized" });
+  const r = L.claimDue(e.app, e.requestInfo().body);
+  return e.json(r.code, r.body);
+});
+
+routerAdd("POST", "/api/n8n/reply", (e) => {
+  const L = require(`${__hooks}/lib/leads.js`);
+  if (!L.secretOk(e.request.header.get("X-Webhook-Secret"))) return e.json(401, { message: "unauthorized" });
+  const r = L.reply(e.app, e.requestInfo().body);
+  return e.json(r.code, r.body);
+});
+
 routerAdd("POST", "/api/n8n/send", (e) => {
   const L = require(`${__hooks}/lib/leads.js`);
   if (!L.secretOk(e.request.header.get("X-Webhook-Secret"))) return e.json(401, { message: "unauthorized" });

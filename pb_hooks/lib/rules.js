@@ -71,4 +71,35 @@ const median = (xs) => {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 };
 
-module.exports = { DAY_MS, DUPLICATE_WINDOW_MS, SOURCES, normPhone, normEmail, cleanLead, firstName, render, guardAiText, median };
+// ---------- M3: nurture, quiet hours, replies ----------
+
+const NURTURE_STEPS = 4;                                   // FR-08: +2 h, day 1, day 3, day 7
+const NURTURE_CHANNEL = { 1: "sms", 2: "sms", 3: "email", 4: "sms" };
+
+// FR-10: the whole reply is a STOP keyword (carrier-standard list), any case, any spacing.
+const STOP_WORDS = ["stop", "stopall", "unsubscribe", "cancel", "end", "quit", "optout", "opt out", "revoke"];
+const isStop = (text) => STOP_WORDS.includes(String(text || "").trim().toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " "));
+
+// BR-02: quiet hours, e.g. start 20 end 8 = quiet from 20:00 to 07:59. start == end = never quiet.
+function isQuiet(hour, start, end) {
+  if (start === end) return false;
+  return start > end ? (hour >= start || hour < end) : (hour >= start && hour < end);
+}
+
+// Which channel a nurture step uses for this lead, or "" if it can't be reached (BR-01).
+function nurtureChannel(step, smsOk, emailOk) {
+  const want = NURTURE_CHANNEL[step];
+  if (want === "sms") return smsOk ? "sms" : emailOk ? "email" : "";
+  return emailOk ? "email" : smsOk ? "sms" : "";
+}
+
+// When step n is due, counted from when the lead came in. offsets = minutes for steps 1..4.
+function dueAt(receivedMs, offsets, step) {
+  const m = offsets[step - 1];
+  return typeof m === "number" ? receivedMs + m * 60000 : null;
+}
+
+module.exports = {
+  DAY_MS, DUPLICATE_WINDOW_MS, SOURCES, normPhone, normEmail, cleanLead, firstName, render, guardAiText, median,
+  NURTURE_STEPS, NURTURE_CHANNEL, STOP_WORDS, isStop, isQuiet, nurtureChannel, dueAt,
+};

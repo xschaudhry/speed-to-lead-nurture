@@ -57,7 +57,7 @@ migrate((app) => {
       zip: String(48201 + (i % 9)), service: svc, source, sms_consent: consent,
       received_at: iso(received), first_reply_at: iso(received + speed * 1000), speed_to_lead_s: speed,
       stage, nurture_step: step,
-      next_touch_at: stage === "nurture" ? iso(now + (i % 3 + 1) * 5 * 3600000) : "",
+      next_touch_at: stage === "nurture" || stage === "contacted" ? iso(now + (i % 3 + 1) * 5 * 3600000) : "",
     });
     const ev = (type, detail, at) => make("events", { lead: lead.id, type, detail, at: iso(at) });
     const msg = (channel, purpose, body, at, extra) => make("messages", Object.assign({ lead: lead.id, channel, purpose, body, to: channel === "sms" ? lead.getString("phone") : channel === "email" ? lead.getString("email") : "owner log",

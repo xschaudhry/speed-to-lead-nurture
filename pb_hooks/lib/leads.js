@@ -172,7 +172,13 @@ function send(app, body) {
       speed = Math.max(0, Math.round((Date.parse(sentAt) - Date.parse(lead.getString("received_at").replace(" ", "T"))) / 1000));
       lead.set("first_reply_at", sentAt);
       lead.set("speed_to_lead_s", speed);
-      if (lead.getString("stage") === "new") lead.set("stage", "contacted");
+      if (lead.getString("stage") === "new") {
+        lead.set("stage", "contacted");
+        // FR-08: schedule nurture step 1, counted from when the lead came in
+        const recv = Date.parse(lead.getString("received_at").replace(" ", "T"));
+        lead.set("nurture_step", 0);
+        lead.set("next_touch_at", nowIso(R.dueAt(recv, offsets(getSettings(app)), 1)));
+      }
       app.save(lead);
       addEvent(app, lead.id, "stage_change", `Contacted · first reply in ${speed} s`, sentAt);
     }
@@ -213,4 +219,99 @@ function compose(app, body) {
   };
 }
 
-module.exports = { secretOk, intake, send, compose, getSettings, settingsView, addEvent, messageMode };
+// ---------- M3: nurture schedule (FR-08), replies (FR-09) and STOP (FR-10) ----------
+
+function offsets(s) {
+  return [1, 2, 3, 4].map((n) => s.getInt(`nurture_${n}_minutes`));
+}
+
+function leadVars(lead, s) {
+  return {
+    first_name: R.firstName(lead.getString("name")), name: lead.getString("name"), business_name: s.getString("business_name"),
+    business_phone: s.getString("business_phone"), service: lead.getString("service"),
+  };
+}
+
+// Returns the follow-ups that are due now, and claims each one in a transaction (step and
+// next time move forward first) so two scheduler runs can never send the same touch twice.
+// local_hour comes from n8n (which knows the business time zone); quiet hours = send nothing.
+function claimDue(app, body) {
+  body = body || {};
+  const s = getSettings(app);
+  const hour = Number(body.local_hour);
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) return { code: 400, body: { message: "local_hour (0-23) is required" } };
+  if (R.isQuiet(hour, s.getInt("quiet_start_hour"), s.getInt("quiet_end_hour"))) return { code: 200, body: { quiet: true, items: [] } };
+
+  const offs = offsets(s);
+  const due = app.findRecordsByFilter("leads", "(stage = 'contacted' || stage = 'nurture') && next_touch_at != '' && next_touch_at <= @now", "next_touch_at", 50, 0);
+  const items = [];
+  for (const d of due) {
+    let item = null;
+    app.runInTransaction((tx) => {
+      const lead = tx.findRecordById("leads", d.id);
+      const stage = lead.getString("stage");
+      const next = lead.getString("next_touch_at");
+      if (!(stage === "contacted" || stage === "nurture") || !next || Date.parse(next.replace(" ", "T")) > Date.now()) return; // claimed or changed meanwhile
+      const step = lead.getInt("nurture_step") + 1;
+      if (step > R.NURTURE_STEPS) { lead.set("stage", "cold"); lead.set("next_touch_at", ""); tx.save(lead); return; }
+      const recv = Date.parse(lead.getString("received_at").replace(" ", "T"));
+      const last = step >= R.NURTURE_STEPS;
+      lead.set("nurture_step", step);
+      lead.set("stage", last ? "cold" : "nurture");
+      lead.set("next_touch_at", last ? "" : nowIso(R.dueAt(recv, offs, step + 1)));
+      tx.save(lead);
+      const channel = R.nurtureChannel(step, !!(lead.getString("phone") && lead.getBool("sms_consent")), !!lead.getString("email"));
+      const vars = leadVars(lead, s);
+      if (!channel) { addEvent(tx, lead.id, "note", `Nurture step ${step} skipped: no way to reach this lead`); }
+      else item = {
+        lead_id: lead.id, channel, purpose: "nurture_" + step,
+        subject: channel === "email" ? R.render("Following up on your {service} request", vars) : "",
+        body: R.render(s.getString("tpl_nurture_" + step), vars),
+      };
+      if (last) addEvent(tx, lead.id, "stage_change", "No reply after day 7: cold");
+    });
+    if (item) items.push(item);
+  }
+  return { code: 200, body: { quiet: false, items } };
+}
+
+// An inbound text. STOP opts out for good; anything else pauses the sequence and alerts the owner.
+// Returns the messages n8n should send, so every send still goes through the one sending layer.
+function reply(app, body) {
+  body = body || {};
+  const from = R.normPhone(body.from);
+  const text = String(body.text || "").trim().slice(0, 1000);
+  if (!from || !text) return { code: 400, body: { message: "from and text are required" } };
+  const s = getSettings(app);
+  const found = app.findRecordsByFilter("leads", "phone = {:p}", "-received_at", 1, 0, { p: from });
+  if (!found.length) {
+    return { code: 200, body: { action: "unknown", items: [{ channel: "slack", purpose: "alert", body: `Text from an unknown number ${from}: "${text}"` }] } };
+  }
+  const lead = found[0];
+  const vars = leadVars(lead, s);
+  const now = nowIso();
+
+  if (R.isStop(text)) {
+    const already = lead.getString("stage") === "stopped";
+    lead.set("stage", "stopped"); lead.set("next_touch_at", ""); app.save(lead);
+    addEvent(app, lead.id, "stop", `Replied "${text}": opted out of all texts`, now);
+    const items = [{ lead_id: lead.id, channel: "slack", purpose: "alert", body: `${lead.getString("name")} opted out (replied ${text}).` }];
+    if (!already) items.unshift({ lead_id: lead.id, channel: "sms", purpose: "stop_confirm", body: R.render(s.getString("tpl_stop"), vars) });
+    return { code: 200, body: { action: "stop", lead_id: lead.id, items } };
+  }
+
+  const prev = lead.getString("stage");
+  addEvent(app, lead.id, "reply", text, now);
+  const items = [{ lead_id: lead.id, channel: "slack", purpose: "alert", body: `${lead.getString("name")} replied: "${text}" (${lead.getString("service")}). Call or confirm: ${lead.getString("phone")}` }];
+  if (prev === "stopped") {
+    return { code: 200, body: { action: "reply_after_stop", lead_id: lead.id, items } }; // owner sees it; we text nothing back
+  }
+  if (!["booked", "lost", "replied"].includes(prev)) {
+    lead.set("stage", "replied"); lead.set("next_touch_at", ""); app.save(lead);
+    addEvent(app, lead.id, "stage_change", "Replied: follow-ups paused", now);
+    items.unshift({ lead_id: lead.id, channel: "sms", purpose: "ack", body: R.render(s.getString("tpl_ack"), vars) });
+  }
+  return { code: 200, body: { action: "reply", lead_id: lead.id, items } };
+}
+
+module.exports = { secretOk, intake, send, compose, claimDue, reply, getSettings, settingsView, addEvent, messageMode };

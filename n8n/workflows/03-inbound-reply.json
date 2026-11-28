@@ -1,0 +1,163 @@
+{
+  "id": "stl03Reply000001",
+  "name": "03 Inbound reply + STOP",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead/reply",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "ba9a9ede-35a2-5428-ad18-8c46469dbe98",
+      "name": "Inbound text",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "cf03d710-c879-5410-b7c9-f5c510f5f082"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inbound text. Twilio posts From/Body (form-encoded); the demo simulator posts JSON from/text.\n// Demo protection: ?key=<WEBHOOK_SECRET> on the webhook URL. Live Twilio also signs requests\n// (X-Twilio-Signature), which a production setup should verify.\nconst out = [];\nfor (const item of $input.all()) {\n  if ((item.json.query || {}).key !== $env.WEBHOOK_SECRET) throw new Error('Reply webhook: bad key');\n  const b = item.json.body || {};\n  out.push({ json: { from: b.From || b.from || '', text: b.Body || b.text || '' } });\n}\nreturn out;"
+      },
+      "id": "11cce4ce-fb56-5b43-a34f-27f4cdf0f9e4",
+      "name": "Map reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/reply",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "3fa7b079-3637-5661-8823-59d66f8240d1",
+      "name": "Handle reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per message the lead store asked us to send (none = nothing to do).\nreturn ($input.first().json.items || []).map((m) => ({ json: m }));"
+      },
+      "id": "abea5d96-f1f2-5ab8-9cd8-83251dcbf101",
+      "name": "One item per message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PB_URL }}/api/n8n/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "90fe3e66-c5fa-58cc-b610-c29594a44e55",
+      "name": "Send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Inbound text": {
+      "main": [
+        [
+          {
+            "node": "Map reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map reply": {
+      "main": [
+        [
+          {
+            "node": "Handle reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle reply": {
+      "main": [
+        [
+          {
+            "node": "One item per message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per message": {
+      "main": [
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
