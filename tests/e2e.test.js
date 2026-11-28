@@ -10,7 +10,21 @@ const ROOT = path.join(__dirname, "..");
 const WIN = process.platform === "win32";
 const PB_BIN = path.join(ROOT, "bin", WIN ? "pocketbase.exe" : "pocketbase");
 const N8N_BIN = path.join(ROOT, "node_modules", ".bin", WIN ? "n8n.cmd" : "n8n");
-const PB_PORT = 8097, N8N_PORT = 5681;
+const PB_PORT = 8097, N8N_PORT = 5681, BOOK_PORT = 8098;
+const http = require("node:http");
+const BOOKING_SECRET = crypto.randomBytes(24).toString("hex");
+// Stands in for project 03's booking-link route.
+const linkCalls = [];
+let linkStatus = 200;
+const bookStub = http.createServer((req, res) => {
+  let data = ""; req.on("data", (c) => (data += c));
+  req.on("end", () => {
+    const body = JSON.parse(data || "{}");
+    linkCalls.push({ secret: req.headers["x-booking-secret"], body });
+    res.writeHead(linkStatus, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ link_id: "B".repeat(24), url: "http://booking.test/book.html?l=" + (body.external_ref || "x").replace(/[^a-z0-9]/gi, "") }));
+  });
+});
 const PB = `http://127.0.0.1:${PB_PORT}`, HOOK = `http://localhost:${N8N_PORT}/webhook`;
 const SECRET = crypto.randomBytes(24).toString("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -20,6 +34,7 @@ const env = () => ({
   ...process.env, WEBHOOK_SECRET: SECRET, PB_URL: PB, N8N_PUBLIC_URL: `http://localhost:${N8N_PORT}`, MESSAGE_MODE: "demo", ANTHROPIC_API_KEY: "",
   N8N_USER_FOLDER: path.join(tmp, "n8n"), N8N_PORT: String(N8N_PORT), N8N_DIAGNOSTICS_ENABLED: "false", N8N_VERSION_NOTIFICATIONS_ENABLED: "false",
   N8N_PERSONALIZATION_ENABLED: "false", N8N_SECURE_COOKIE: "false", N8N_BLOCK_ENV_ACCESS_IN_NODE: "false", GENERIC_TIMEZONE: "America/Detroit",
+  BOOKING_API: `http://127.0.0.1:${BOOK_PORT}`, BOOKING_SECRET,
 });
 
 async function call(method, url, body, headers) {
@@ -37,6 +52,7 @@ test.before(async () => {
   assert.ok(fs.existsSync(PB_BIN), "PocketBase missing: run scripts/get-pocketbase.ps1");
   assert.ok(fs.existsSync(N8N_BIN), "n8n missing: run npm install");
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stl-e2e-"));
+  await new Promise((r) => bookStub.listen(BOOK_PORT, "127.0.0.1", r));
   const pbDirs = ["--dir", path.join(tmp, "pb"), "--hooksDir", path.join(ROOT, "pb_hooks"), "--migrationsDir", path.join(ROOT, "pb_migrations")];
   const pw = crypto.randomBytes(18).toString("base64url");
   execFileSync(PB_BIN, ["superuser", "upsert", "e2e@example.test", pw, ...pbDirs], { stdio: "ignore" });
@@ -58,6 +74,7 @@ test.before(async () => {
 test.after(() => {
   for (const p of [n8nProc, pbProc]) { try { if (WIN) execFileSync("taskkill", ["/pid", String(p.pid), "/T", "/F"], { stdio: "ignore" }); else p.kill(); } catch (_) {} }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {}
+  bookStub.close();
 });
 
 test("seed and closed data", async () => {
@@ -179,4 +196,32 @@ test("survey lead (Hot/Warm) gets the instant text; Cold goes to follow-ups with
   await call("POST", `${HOOK}/lead/survey`, { ...base, route: "instant", name: "No Secret", phone: "3135550182" }, { "X-Webhook-Secret": "wrong" });
   await sleep(2500);
   assert.equal((await list("leads", "phone = '+13135550182'")).length, 0, "wrong secret: no lead");
+});
+
+// Project 03 (FRD-03 D-5): the first text links to real free times instead of two fixed ones.
+test("first reply offers a booking link from project 03; a survey lead reuses its link; fallback to two times", async () => {
+  linkCalls.length = 0; linkStatus = 200;
+  await call("POST", `${HOOK}/lead/form`, { name: "Lucy Bennett", phone: "(313) 555-0193", email: "lucy@example.com", zip: "48202", service: "AC repair", sms_consent: true });
+  const lead = await leadByPhone("+13135550193");
+  const msgs = await waitFor(async () => { const m = await list("messages", `lead = '${lead.id}'`); return m.length >= 2 && m; });
+  const sms = msgs.find((m) => m.channel === "sms" && m.purpose === "instant"), email = msgs.find((m) => m.channel === "email");
+  const url = "http://booking.test/book.html?l=lead" + lead.id;
+  assert.equal(sms.body, `Hi Lucy, it's Peak Comfort HVAC. Thanks for reaching out about AC repair. Pick a time that suits you: ${url} Reply STOP to opt out.`);
+  assert.ok(email.body.includes(url));
+  assert.equal(linkCalls[0].secret, BOOKING_SECRET);
+  assert.deepEqual([linkCalls[0].body.source, linkCalls[0].body.name, linkCalls[0].body.need], ["speed_to_lead", "Lucy Bennett", "AC repair"]);
+
+  await call("POST", `${HOOK}/lead/survey`, { source: "survey", route: "instant", name: "Nora Survey", phone: "3135550194", service: "AC repair", sms_consent: true,
+    received_at: new Date().toISOString(), external_ref: "survey:abc123", note: "Survey: score 95 (Hot)" }, { "X-Webhook-Secret": SECRET });
+  const s2 = await leadByPhone("+13135550194");
+  const m2 = await waitFor(async () => (await list("messages", `lead = '${s2.id}' && channel = 'sms'`))[0]);
+  assert.ok(m2.body.includes("http://booking.test/book.html?l=surveyabc123"), "same reference as the survey, so project 03 returns the survey's link");
+
+  linkStatus = 500;
+  await call("POST", `${HOOK}/lead/form`, { name: "Owen Clarke", phone: "(313) 555-0195", zip: "48202", service: "No heat", sms_consent: true });
+  const l3 = await leadByPhone("+13135550195");
+  const m3 = await waitFor(async () => (await list("messages", `lead = '${l3.id}' && channel = 'sms'`))[0]);
+  assert.match(m3.body, /We can come by tomorrow 8 to 10 am or Thursday after 2 pm/);
+  assert.ok((await list("events", `lead = '${l3.id}' && type = 'note'`)).some((e) => /Booking link unavailable/.test(e.detail)));
+  linkStatus = 200;
 });

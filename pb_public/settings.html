@@ -37,10 +37,12 @@
       </section>
       <section class="panel">
         <h2>Message wording</h2>
-        <p class="hint">Placeholders: <code>{first_name}</code> <code>{business_name}</code> <code>{service}</code> <code>{business_phone}</code>. First text also: <code>{window_1}</code> <code>{window_2}</code>. Keep "Reply STOP to opt out" in the first text.</p>
+        <p class="hint">Placeholders: <code>{first_name}</code> <code>{business_name}</code> <code>{service}</code> <code>{business_phone}</code>. First text also: <code>{window_1}</code> <code>{window_2}</code>, or <code>{booking_link}</code> in the booking-link versions. Keep "Reply STOP to opt out" in the first text.</p>
         <label>First text (template, used when AI is off or fails)<textarea name="tpl_instant_sms" rows="3" maxlength="480"></textarea><small class="count" data-for="tpl_instant_sms"></small></label>
         <label>First email subject<input name="tpl_instant_email_subject" maxlength="160"></label>
         <label>First email<textarea name="tpl_instant_email" rows="5" maxlength="2000"></textarea></label>
+        <label>First text with a booking link <small>used when the booking page (project 03) is connected</small><textarea name="tpl_instant_sms_link" rows="3" maxlength="480"></textarea><small class="count" data-for="tpl_instant_sms_link"></small></label>
+        <label>First email with a booking link<textarea name="tpl_instant_email_link" rows="5" maxlength="2000"></textarea></label>
         <label>Follow-up 1 (text)<textarea name="tpl_nurture_1" rows="2" maxlength="480"></textarea><small class="count" data-for="tpl_nurture_1"></small></label>
         <label>Follow-up 2 (text)<textarea name="tpl_nurture_2" rows="2" maxlength="480"></textarea><small class="count" data-for="tpl_nurture_2"></small></label>
         <label>Follow-up 3 (email)<textarea name="tpl_nurture_3" rows="4" maxlength="2000"></textarea></label>

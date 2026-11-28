@@ -36,6 +36,7 @@ function settingsView(s) {
     "tpl_instant_email_subject", "tpl_instant_email", "tpl_alert"];
   const out = {};
   for (const k of keys) out[k] = s.getString(k);
+  out.booking_link_on = require(`${__hooks}/lib/bookinglink.js`).enabled(); // project 03: the AI doesn't name times
   return out;
 }
 
@@ -221,14 +222,22 @@ function compose(app, body) {
   const ai = R.guardAiText(body.ai_raw, biz);
   const note = String(body.ai_note || (body.ai_raw && !ai ? "AI draft failed the safety rules: template used" : ""));
   if (note) addEvent(app, lead.id, "note", note);
+  // Project 03: a booking link to real free windows; without it, the two fixed times as before.
+  const BL = require(`${__hooks}/lib/bookinglink.js`);
+  const link = BL.forLead(lead);
+  vars.booking_link = link;
+  if (BL.enabled() && !link) addEvent(app, lead.id, "note", "Booking link unavailable: first text offers the two set times");
+  const smsTpl = link ? s.getString("tpl_instant_sms_link") : s.getString("tpl_instant_sms");
+  const emailTpl = link ? s.getString("tpl_instant_email_link") : s.getString("tpl_instant_email");
   return {
     code: 200,
     body: {
       lead_id: lead.id,
-      sms: ai || R.render(s.getString("tpl_instant_sms"), vars),
+      sms: ai ? (link ? BL.withLink(ai, link) : ai) : R.render(smsTpl, vars),
       written_by: ai ? "ai" : "template",
+      booking_link: link,
       email_subject: R.render(s.getString("tpl_instant_email_subject"), vars),
-      email_body: R.render(s.getString("tpl_instant_email"), vars),
+      email_body: R.render(emailTpl, vars),
       alert: R.render(s.getString("tpl_alert"), vars),
     },
   };
