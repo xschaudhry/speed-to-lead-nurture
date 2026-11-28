@@ -2,7 +2,7 @@
 
 *Built a speed-to-lead and follow-up system for home-service businesses so new leads from forms and ads get a personal reply in seconds instead of hours, and unanswered leads aren't forgotten. Used n8n, a PocketBase lead store, the Claude API with a template fallback, and plain HTML/CSS. Result: a working, tested demo in which a submitted quote request gets its text, email and owner alert in under 1 second (demo data), with 21 automated tests passing.*
 
-Live: not deployed yet · Code: GitHub link after publishing · Demo video: `docs/demo.mp4` (41 sec)
+Live: not deployed yet · Code: github.com/xschaudhry/speed-to-lead-nurture (MIT) · Demo video: `docs/demo.mp4` (41 sec)
 Built on: [n8n](https://github.com/n8n-io/n8n) (Sustainable Use License) and PocketBase (MIT), credited · TRXmode offers: Speed-to-Lead System ($2,500 setup + $1,000/mo) and Lead Nurture & Reactivation ($1,500 setup + $500/mo) (trxmode.com, checked 28 Nov 2026)
 
 ## 1. Context
